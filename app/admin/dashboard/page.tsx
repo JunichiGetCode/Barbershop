@@ -1,0 +1,236 @@
+import React from 'react';
+import { prisma } from '@/lib/prisma';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  TrendingUp,
+  CalendarCheck,
+} from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
+
+function formatRupiah(amount: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(date));
+}
+
+export default async function DashboardPage() {
+  const [
+    totalPelanggan,
+    totalBarber,
+    totalLayanan,
+    totalProduk,
+    totalTransaksi,
+    totalBooking,
+    bookingMenunggu,
+    transaksiTerbaru,
+    bookingTerbaru,
+  ] = await Promise.all([
+    prisma.pelanggan.count(),
+    prisma.barber.count(),
+    prisma.layanan.count(),
+    prisma.produk.count(),
+    prisma.transaksi.count(),
+    prisma.booking.count(),
+    prisma.booking.count({ where: { status: 'Menunggu Konfirmasi' } }),
+    prisma.transaksi.findMany({
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.booking.findMany({
+      take: 4,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        customer: true,
+        layanan: true,
+        barber: true,
+      },
+    }),
+  ]);
+
+  const cards = [
+    {
+      title: 'Jadwal Booking',
+      count: totalBooking,
+      unit: bookingMenunggu > 0 ? `${bookingMenunggu} Menunggu` : 'Reservasi',
+      href: '/admin/booking',
+      highlight: bookingMenunggu > 0,
+    },
+    { title: 'Data Pelanggan', count: totalPelanggan, unit: 'Kontak', href: '/admin/pelanggan' },
+    { title: 'Kapster Barber', count: totalBarber, unit: 'Personel', href: '/admin/barber' },
+    { title: 'Katalog Layanan', count: totalLayanan, unit: 'Paket', href: '/admin/layanan' },
+    { title: 'Produk Ritel', count: totalProduk, unit: 'Item', href: '/admin/produk' },
+    { title: 'Total Transaksi', count: totalTransaksi, unit: 'Struk', href: '/admin/transaksi' },
+  ];
+
+  return (
+    <div className="space-y-8 max-w-6xl mx-auto">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-zinc-200/90 gap-4">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950">
+            Dashboard Utama
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-600 mt-1">
+            Ringkasan metrik operasional, jadwal booking pelanggan, dan aktivitas kasir.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/booking"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 hover:border-zinc-400 bg-white text-zinc-800 text-sm font-semibold transition-all shadow-xs"
+          >
+            <CalendarCheck className="w-4 h-4 text-zinc-600" />
+            <span>Cek Booking</span>
+          </Link>
+          <Link
+            href="/admin/transaksi"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs"
+          >
+            <TrendingUp className="w-4 h-4 text-zinc-300" />
+            <span>Kasir POS</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Modern Minimalist Stat Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {cards.map((c) => (
+          <Link
+            key={c.title}
+            href={c.href}
+            className={`p-5 rounded-2xl border transition-all group block shadow-xs ${
+              c.highlight
+                ? 'bg-amber-50/50 border-amber-300 hover:border-amber-400'
+                : 'bg-white border-zinc-200 hover:border-zinc-300'
+            }`}
+          >
+            <p className="text-xs sm:text-sm text-zinc-500 font-semibold truncate">{c.title}</p>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+                {c.count}
+              </span>
+              <span className={`text-xs font-semibold ${c.highlight ? 'text-amber-800' : 'text-zinc-400'}`}>
+                {c.unit}
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Grid: Recent Bookings & Recent Transactions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Recent Bookings (6 cols) */}
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-zinc-100 flex items-center justify-between">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-zinc-950">Reservasi Booking Terbaru</h2>
+              <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">Antrean booking online dari pelanggan</p>
+            </div>
+            <Link
+              href="/admin/booking"
+              className="text-xs sm:text-sm font-semibold text-zinc-700 hover:text-zinc-950 flex items-center gap-1.5"
+            >
+              <span>Lihat Semua</span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-zinc-100 text-sm">
+            {bookingTerbaru.length === 0 ? (
+              <div className="py-12 text-center text-zinc-400 text-sm">
+                Belum ada antrean booking masuk.
+              </div>
+            ) : (
+              bookingTerbaru.map((b) => (
+                <div key={b.id} className="p-5 flex items-center justify-between hover:bg-zinc-50/60 transition-colors">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-bold text-zinc-950 text-base">{b.customer.nama}</span>
+                      <span
+                        className={`text-xs px-2.5 py-0.5 rounded-full border font-bold ${
+                          b.status === 'Dikonfirmasi'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                            : b.status === 'Selesai'
+                            ? 'bg-zinc-100 text-zinc-800 border-zinc-300'
+                            : 'bg-amber-50 text-amber-800 border-amber-300'
+                        }`}
+                      >
+                        {b.status}
+                      </span>
+                    </div>
+                    <div className="text-xs sm:text-sm text-zinc-500 mt-1 font-medium">
+                      {b.layanan.nama} &bull; Kapster: <strong className="text-zinc-800">{b.barber.nama}</strong>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-mono text-zinc-950 font-bold block text-sm">
+                      {b.tanggal}
+                    </span>
+                    <span className="font-mono text-xs text-zinc-500 block mt-0.5 font-semibold">
+                      {b.jam} WIB
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Recent Transactions (6 cols) */}
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-zinc-100 flex items-center justify-between">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-zinc-950">Transaksi Kasir Terakhir</h2>
+              <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">Riwayat penjualan kasir barbershop terkini</p>
+            </div>
+            <Link
+              href="/admin/transaksi"
+              className="text-xs sm:text-sm font-semibold text-zinc-700 hover:text-zinc-950 flex items-center gap-1.5"
+            >
+              <span>Semua Transaksi</span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-zinc-100 text-sm">
+            {transaksiTerbaru.length === 0 ? (
+              <div className="py-12 text-center text-zinc-400 text-sm">
+                Belum ada transaksi kasir yang tercatat.
+              </div>
+            ) : (
+              transaksiTerbaru.map((t) => (
+                <div key={t.id} className="p-5 flex items-center justify-between hover:bg-zinc-50/60 transition-colors">
+                  <div>
+                    <span className="font-mono font-bold text-zinc-950 block text-sm">
+                      {t.kode_transaksi}
+                    </span>
+                    <span className="text-xs text-zinc-500 block mt-0.5">
+                      {formatDate(t.createdAt)}
+                    </span>
+                  </div>
+                  <div className="text-right font-extrabold text-zinc-950 font-mono text-base sm:text-lg">
+                    {formatRupiah(t.total_bayar)}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

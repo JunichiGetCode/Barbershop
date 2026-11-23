@@ -1,146 +1,140 @@
 <div align="center">
 
-# ✂️ BARBERSHOP
-### Barbershop Management System — Built with Laravel
+# 💈 BARBERSHOP MANAGEMENT & ONLINE BOOKING SYSTEM
+### Fullstack Web Application — Built with Next.js 15, React 19, Node.js & Prisma (SQLite)
 
-![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+![Next.js](https://img.shields.io/badge/Next.js-15.x-black?style=for-the-badge&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19.x-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
 
-A web-based management system for barbershop businesses — handling customers, barbers, services, products, and transactions in one place.
+Aplikasi web modern untuk manajemen operasional dan reservasi online barbershop. Mengusung desain **Modern Minimalism** yang bersih, tipografi besar yang mudah terbaca, sistem **Bilingual (ID/EN)**, serta **Dual-Role Authentication** yang memisahkan portal Pelanggan dan Administrator kasir.
+
+*(Dimigrasi dari arsitektur monolit Laravel Blade ke Fullstack Next.js App Router)*
 
 </div>
 
 ---
 
-## 📌 About
+## 📌 Tentang Proyek
 
-**Barbershop** is an admin dashboard application designed to streamline the day-to-day operations of a barbershop. It allows the admin to manage customers, barbers, services, and products, as well as record transactions and generate reports — all from a single interface.
+Aplikasi **Barbershop** menyediakan solusi digital dua arah:
+1. **Bagi Pelanggan (Customer):** Reservasi mandiri jadwal potong rambut, memilih paket layanan, memilih kapster/barber andalan, memilih slot jam kedatangan, dan memantau status antrean secara real-time.
+2. **Bagi Pengelola (Admin & Kasir):** Manajemen antrean booking, mesin kasir POS cepat, buku kontak pelanggan (integrasi WhatsApp), katalog layanan, inventaris produk ritel, dan pencetakan laporan keuangan.
+
+Seluruh kode lama Laravel telah diarsipkan secara aman di folder `laravel_backup/`.
 
 ---
 
-## ✨ Features
+## ✨ Fitur Utama
 
-| Feature | Description |
+| Fitur | Deskripsi |
 |---|---|
-| 🔐 **Admin Authentication** | Secure admin login system |
-| 👤 **Customer Management** | Add, edit, and delete customer data |
-| 💈 **Barber Management** | Manage barber profiles |
-| 🛎️ **Service Management** | Manage available services and pricing |
-| 📦 **Product Management** | Track barbershop products and stock |
-| 💰 **Transaction Recording** | Record and manage customer transactions |
-| 📊 **Dashboard** | Overview of total customers, barbers, services, products & transactions |
-| 📋 **Reports** | Generate business reports |
+| ✂️ **Portal Booking Customer** | Reservasi mandiri dengan pemilihan layanan, kapster, tanggal, dan slot jam kedatangan |
+| 🛡️ **Otentikasi Dua Peran (Dual-Role)** | Pemisahan cookie HTTP-only antara Admin (`auth_token`) dan Customer (`customer_token`) |
+| 🌐 **Sistem Pengubah Bahasa (ID / EN)** | Tombol switch bahasa instan terintegrasi dengan penyimpanan sesi `localStorage` |
+| 📊 **Dashboard Utama Admin** | Ringkasan metrik statistik real-time, preview booking masuk, dan transaksi kasir |
+| 📅 **Manajemen Jadwal Booking** | Filter status antrean, tombol aksi Konfirmasi / Selesai / Batalkan, serta link chat WhatsApp |
+| 💰 **Kasir POS & Struk Otomatis** | Pencatatan transaksi penjualan cepat dengan kode unik otomatis (`TRX-YYYYMMDD-XXXX`) |
+| 👤 **Buku Kontak Pelanggan** | CRUD data pelanggan dengan tautan langsung kirim pesan WhatsApp (`wa.me`) |
+| 💈 **Manajemen Kapster & Layanan** | Kelola profil kapster, keahlian, paket layanan, dan standarisasi tarif Rupiah |
+| 📦 **Inventaris Produk Ritel** | Manajemen stok pomade, tonic, dan perlengkapan perawatan rambut pria |
+| 📋 **Laporan Keuangan & Cetak PDF** | Rekap total omzet dan riwayat pembayaran siap cetak (`window.print`) |
+
+---
+
+## 🔑 Akses & Kredensial Demo
+
+| Portal | URL Path | Akun Demo | Kata Sandi | Fitur Unggulan |
+|---|---|---|---|---|
+| **Portal Pelanggan** | `/customer/login` | `customer@gmail.com` | `password` | Tombol 1-Click Demo Login Customer |
+| **Registrasi Pelanggan** | `/customer/register` | *(Pendaftaran mandiri)* | - | Pendaftaran akun baru langsung masuk |
+| **Portal Administrator** | `/admin/login` | `admin@admin.com` | `password` | Tombol 1-Click Demo Login Admin |
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Laravel 11, PHP 8.2+
-- **Database:** MySQL
-- **Frontend:** Blade Template Engine, Bootstrap, Custom CSS
-- **Auth:** Laravel Admin Authentication
+- **Fullstack Framework:** Next.js 15 (App Router, Server & Client Components)
+- **Frontend UI:** React 19, Tailwind CSS, Lucide React Icons
+- **Backend / API:** Node.js Runtime, Route Handlers (`app/api/*`)
+- **Database & ORM:** SQLite (`database.sqlite`) & Prisma ORM 5.x
+- **Keamanan:** JSON Web Token (`jose`), Password Hashing (`bcryptjs`), HTTP-Only Cookies
+- **Bahasa:** TypeScript
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Panduan Memulai (Getting Started)
 
-### Prerequisites
-- PHP >= 8.2
-- Composer
-- Node.js & NPM
-- MySQL
-
-### Installation
-
+### 1. Klon Repositori & Instal Dependensi
 ```bash
-# 1. Clone the repository
-git clone https://github.com/username/barbershop.git
-cd barbershop
-
-# 2. Install PHP dependencies
-composer install
-
-# 3. Copy the environment file
-cp .env.example .env
-
-# 4. Configure your database in .env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=barbershop
-DB_USERNAME=root
-DB_PASSWORD=
-
-# 5. Generate application key
-php artisan key:generate
-
-# 6. Run migrations
-php artisan migrate
-
-# 7. Start the development server
-php artisan serve
+git clone https://github.com/JunichiGetCode/Barbershop.git
+cd Barbershop
+npm install
 ```
 
-Open your browser and go to: **http://localhost:8000**
-
----
-
-## 📂 Project Structure
-
+### 2. Konfigurasi Environment (`.env`)
+Salin file `.env.example` ke `.env`:
+```env
+DATABASE_URL="file:./database.sqlite"
+JWT_SECRET="barbershop-super-secret-jwt-key-2026"
 ```
-Barbershop/
-├── app/
-│   ├── Http/Controllers/
-│   │   ├── AdminAuthController.php     # Admin login & auth
-│   │   ├── DashboardController.php     # Dashboard statistics
-│   │   ├── PelangganController.php     # Customer management
-│   │   ├── BarberController.php        # Barber management
-│   │   ├── LayananController.php       # Service management
-│   │   ├── ProdukController.php        # Product management
-│   │   ├── TransaksiController.php     # Transaction recording
-│   │   └── LaporanController.php       # Reports
-│   ├── Models/
-│   │   ├── Pelanggan.php               # Customer model
-│   │   ├── Barber.php                  # Barber model
-│   │   ├── Layanan.php                 # Service model
-│   │   ├── Produk.php                  # Product model
-│   │   └── Transaksi.php              # Transaction model
-├── database/
-│   └── migrations/                     # Database schema
-├── resources/views/                    # Blade templates
-│   └── admin/                          # Admin panel views
-└── public/css/style.css               # Custom styles
+
+### 3. Migrasi & Seed Database (Opsional)
+Database awal SQLite sudah tersedia di `prisma/database.sqlite`. Untuk reset data:
+```bash
+npx prisma generate
+npx prisma db push
+npm run db:seed
+```
+
+### 4. Menjalankan Server Development
+```bash
+npm run dev
+```
+Buka browser Anda dan akses: **http://localhost:3000**
+
+### 5. Build Produksi
+```bash
+npm run build
+npm run start
 ```
 
 ---
 
-## 📊 Dashboard Overview
+## 📡 Daftar Endpoint REST API (Node.js)
 
-The admin dashboard displays real-time statistics including total customers, barbers, services, products, and transactions, alongside a table of the 5 most recent transactions.
+### Autentikasi
+- `POST /api/auth/login` - Login admin
+- `POST /api/auth/logout` - Logout admin
+- `GET /api/auth/me` - Cek sesi admin
+- `POST /api/customer/auth/login` - Login customer
+- `POST /api/customer/auth/register` - Registrasi customer baru
+- `POST /api/customer/auth/logout` - Logout customer
+- `GET /api/customer/auth/me` - Cek profil customer
 
----
+### Reservasi & Booking
+- `GET /api/customer/options` - Opsi layanan & kapster untuk form reservasi
+- `GET /api/customer/booking` - Riwayat booking milik customer yang login
+- `POST /api/customer/booking` - Mengajukan booking baru
+- `GET /api/booking` - Mengambil seluruh booking (Admin)
+- `PATCH /api/booking/[id]` - Memperbarui status booking (Konfirmasi / Selesai / Batal)
+- `DELETE /api/booking/[id]` - Menghapus booking (Admin)
 
-## 📸 Screenshots
-
-> <img width="830" height="486" alt="image" src="https://github.com/user-attachments/assets/6891d107-001d-488e-a74d-5efa70748f77" />
-
-
----
-
-## 🤝 Contributing
-
-Pull requests are welcome! For major changes, please open an issue first to discuss what you'd like to change.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+### Manajemen Kasir & Toko
+- `GET, POST /api/pelanggan` & `PUT, DELETE /api/pelanggan/[id]` - CRUD Pelanggan
+- `GET, POST /api/barber` & `PUT, DELETE /api/barber/[id]` - CRUD Kapster
+- `GET, POST /api/layanan` & `PUT, DELETE /api/layanan/[id]` - CRUD Layanan
+- `GET, POST /api/produk` & `PUT, DELETE /api/produk/[id]` - CRUD Produk
+- `GET, POST /api/transaksi` & `DELETE /api/transaksi/[id]` - Transaksi Kasir
+- `GET /api/dashboard` - Data ringkasan dashboard
+- `GET /api/laporan` - Rekapitulasi omzet dan laporan keuangan
 
 ---
 
 <div align="center">
-  Built with ❤️ using Laravel
+  Dibuat dengan ❤️ menggunakan Next.js 15, React 19, Node.js & Prisma ORM
 </div>

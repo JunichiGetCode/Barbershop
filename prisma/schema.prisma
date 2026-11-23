@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  nama      String
+  email     String    @unique
+  password  String
+  no_hp     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+
+  @@map("customers")
+}
+
+model Pelanggan {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  no_hp     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pelanggans")
+}
+
+model Barber {
+  id         Int       @id @default(autoincrement())
+  nama       String
+  pengalaman String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  bookings   Booking[]
+
+  @@map("barbers")
+}
+
+model Layanan {
+  id        Int       @id @default(autoincrement())
+  nama      String
+  harga     Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+
+  @@map("layanans")
+}
+
+model Produk {
+  id          Int      @id @default(autoincrement())
+  nama_produk String
+  harga       Int
+  stok        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("produks")
+}
+
+model Transaksi {
+  id             Int      @id @default(autoincrement())
+  kode_transaksi String   @unique
+  total_bayar    Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("transaksis")
+}
+
+model Booking {
+  id           Int      @id @default(autoincrement())
+  kode_booking String   @unique
+  customerId   Int
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  layananId    Int
+  layanan      Layanan  @relation(fields: [layananId], references: [id], onDelete: Cascade)
+  barberId     Int
+  barber       Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  tanggal      String
+  jam          String
+  catatan      String?
+  status       String   @default("Menunggu Konfirmasi")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("bookings")
+}
