@@ -1,7 +1,7 @@
 <div align="center">
 
 # 💈 BARBERSHOP MANAGEMENT & ONLINE BOOKING SYSTEM
-### Fullstack Web Application — Built with Next.js 15, React 19, Node.js & Prisma (SQLite)
+### Fullstack Web Application — Built with Next.js 15, React 19, Node.js & Prisma (PostgreSQL)
 
 ![Next.js](https://img.shields.io/badge/Next.js-15.x-black?style=for-the-badge&logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19.x-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -9,7 +9,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 
 Aplikasi web modern untuk manajemen operasional dan reservasi online barbershop. Mengusung desain **Modern Minimalism** yang bersih, tipografi besar yang mudah terbaca, sistem **Bilingual (ID/EN)**, serta **Dual-Role Authentication** yang memisahkan portal Pelanggan dan Administrator kasir.
 
@@ -59,7 +59,7 @@ Aplikasi **Barbershop** menyediakan solusi digital dua arah:
 - **Fullstack Framework:** Next.js 15 (App Router, Server & Client Components)
 - **Frontend UI:** React 19, Tailwind CSS, Lucide React Icons
 - **Backend / API:** Node.js Runtime, Route Handlers (`app/api/*`)
-- **Database & ORM:** SQLite (`database.sqlite`) & Prisma ORM 5.x
+- **Database & ORM:** PostgreSQL & Prisma ORM 5.x
 - **Keamanan:** JSON Web Token (`jose`), Password Hashing (`bcryptjs`), HTTP-Only Cookies
 - **Bahasa:** TypeScript
 
@@ -75,14 +75,16 @@ npm install
 ```
 
 ### 2. Konfigurasi Environment (`.env`)
-Salin file `.env.example` ke `.env`:
+Salin file `.env.example` ke `.env`, lalu sesuaikan kredensial PostgreSQL (lokal maupun cloud):
 ```env
-DATABASE_URL="file:./database.sqlite"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/Barbershop?schema=public"
 JWT_SECRET="barbershop-super-secret-jwt-key-2026"
+SERVER_NAME="ws01"
+COOKIE_SECURE="false"
 ```
 
-### 3. Inisialisasi & Seed Database
-Inisialisasi database SQLite baru dan jalankan seeder data awal:
+### 3. Migrasi & Seed Database PostgreSQL
+Pastikan database `Barbershop` sudah dibuat di PostgreSQL (via DBeaver / `psql` / AWS RDS), lalu jalankan:
 ```bash
 npx prisma generate
 npx prisma db push
@@ -95,20 +97,16 @@ npm run dev
 ```
 Buka browser Anda dan akses: **http://localhost:3000**
 
-### 5. Build Produksi & Deployment Cloud (Azure VM / Load Balancer)
+### 5. Build Produksi & Deployment Cloud (AWS EC2 / Azure VM / Load Balancer)
 ```bash
 npm run build
 npm start
 ```
 
 #### ☁️ Panduan Deployment Cloud & Load Balancer:
-- **Server Name Indicator:** Set `SERVER_NAME="kelX-ws01"` pada VM 1 dan `SERVER_NAME="kelX-ws02"` pada VM 2 di file `.env`. Hostname ini akan otomatis muncul pada bagian footer aplikasi ("Served from: ...") untuk membuktikan distribusi trafik Load Balancer.
-- **Health Check Probe:** Endpoint `/api/health` dapat digunakan langsung oleh Azure Load Balancer Health Probe pada port 80 tanpa memerlukan token autentikasi.
+- **Server Name Indicator:** Set `SERVER_NAME="ws01"` pada VM 1 dan `SERVER_NAME="ws02"` pada VM 2 di file `.env`. Hostname ini akan otomatis muncul pada bagian footer aplikasi ("Served from: ...") untuk membuktikan distribusi trafik Load Balancer.
+- **Health Check Probe:** Endpoint `/api/health` dapat digunakan langsung oleh AWS ALB Target Group / Azure Load Balancer Health Probe pada port 80 tanpa memerlukan token autentikasi.
 - **Cookie HTTP Port 80:** Set `COOKIE_SECURE="false"` pada `.env` agar cookie login berfungsi normal saat diakses melalui HTTP port 80.
-```bash
-npm run build
-npm run start
-```
 
 ---
 

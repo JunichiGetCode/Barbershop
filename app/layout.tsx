@@ -3,8 +3,8 @@ import './globals.css';
 import { LanguageProvider } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Barbershop — Layanan Potong Rambut & Reservasi Online',
-  description: 'Layanan potong rambut pria profesional, reservasi jadwal online, dan manajemen operasional barbershop modern.',
+  title: 'Gentlemen Barbershop — Potong Rambut & Reservasi Online',
+  description: 'Sistem manajemen kasir POS & reservasi online barbershop modern dengan Next.js, React, Node.js & PostgreSQL',
   icons: {
     icon: '/favicon.svg?v=2',
     shortcut: '/favicon.svg?v=2',
@@ -18,11 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
       </head>
-      <body className="antialiased min-h-screen text-zinc-900 bg-white">
+      <body suppressHydrationWarning className="antialiased min-h-screen text-zinc-900 bg-white">
         <LanguageProvider>
           {children}
         </LanguageProvider>
