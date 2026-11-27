@@ -41,16 +41,16 @@ export default function CustomerHeader({ customer, bookingCount }: CustomerHeade
 
   return (
     <header className="border-b border-zinc-200/90 bg-white sticky top-0 z-40">
-      <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6 min-w-0">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="text-2xl">💈</span>
-            <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950 group-hover:text-zinc-700 transition-colors">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
+            <span className="text-xl sm:text-2xl shrink-0">💈</span>
+            <span className="font-extrabold tracking-tight text-sm sm:text-xl text-zinc-950 group-hover:text-zinc-700 transition-colors truncate">
               Gentlemen Barbershop
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1.5 bg-zinc-100/80 p-1 rounded-xl border border-zinc-200/70">
+          <nav className="hidden md:flex items-center gap-1.5 bg-zinc-100/80 p-1 rounded-xl border border-zinc-200/70 shrink-0">
             <Link
               href="/customer/booking"
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
@@ -82,7 +82,7 @@ export default function CustomerHeader({ customer, bookingCount }: CustomerHeade
           </nav>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-5 shrink-0">
           <LanguageToggle />
 
           {customer && (
@@ -95,7 +95,7 @@ export default function CustomerHeader({ customer, bookingCount }: CustomerHeade
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-bold transition-all shadow-xs whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-bold transition-all shadow-xs whitespace-nowrap"
           >
             <LogOut className="w-4 h-4 text-zinc-500" />
             <span>{loggingOut ? '...' : t('booking.logout')}</span>
@@ -104,7 +104,7 @@ export default function CustomerHeader({ customer, bookingCount }: CustomerHeade
       </div>
 
       {/* Mobile Navigation Bar */}
-      <div className="md:hidden border-t border-zinc-100 bg-zinc-50/80 px-6 py-2.5 flex items-center gap-2">
+      <div className="md:hidden border-t border-zinc-100 bg-zinc-50/80 px-4 sm:px-6 py-2.5 flex items-center gap-2">
         <Link
           href="/customer/booking"
           className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all ${

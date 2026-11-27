@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
@@ -10,7 +10,9 @@ import {
   Clock,
   History,
   LogIn,
+  Menu,
   UserPlus,
+  X,
 } from 'lucide-react';
 
 interface Layanan {
@@ -56,15 +58,16 @@ export default function LandingContent({
   serverHost,
 }: LandingContentProps) {
   const { lang } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 selection:bg-zinc-900 selection:text-white">
+    <div className="min-h-screen bg-white text-zinc-900 selection:bg-zinc-900 selection:text-white overflow-x-hidden">
       {/* Navigation Header */}
       <header className="border-b border-zinc-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <span className="text-2xl">💈</span>
-            <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="text-xl sm:text-2xl shrink-0">💈</span>
+            <span className="font-extrabold tracking-tight text-base sm:text-xl text-zinc-950 truncate">
               Gentlemen Barbershop
             </span>
           </Link>
@@ -88,7 +91,7 @@ export default function LandingContent({
             <LanguageToggle />
 
             {customerName ? (
-              <>
+              <div className="hidden sm:flex items-center gap-2 sm:gap-3">
                 <Link
                   href="/customer/riwayat"
                   className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
@@ -103,14 +106,14 @@ export default function LandingContent({
                   <CalendarCheck className="w-4 h-4 text-zinc-300" />
                   <span>{lang === 'id' ? 'Booking' : 'Book'}</span>
                 </Link>
-              </>
+              </div>
             ) : (
-              <>
+              <div className="hidden sm:flex items-center gap-2 sm:gap-3">
                 <Link
                   href="/customer/login"
                   className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
                 >
-                  <LogIn className="w-4 h-4 text-zinc-600 hidden sm:inline" />
+                  <LogIn className="w-4 h-4 text-zinc-600" />
                   <span>{lang === 'id' ? 'Masuk' : 'Sign In'}</span>
                 </Link>
 
@@ -118,13 +121,100 @@ export default function LandingContent({
                   href="/customer/register"
                   className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
                 >
-                  <UserPlus className="w-4 h-4 text-zinc-300 hidden sm:inline" />
+                  <UserPlus className="w-4 h-4 text-zinc-300" />
                   <span>{lang === 'id' ? 'Daftar' : 'Register'}</span>
                 </Link>
-              </>
+              </div>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle Menu"
+              className="lg:hidden p-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-zinc-800 transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile & Tablet Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-zinc-200 bg-white px-4 sm:px-6 py-4 space-y-3 shadow-sm">
+            <nav className="grid grid-cols-2 gap-2 text-sm font-semibold text-zinc-700">
+              <a
+                href="#layanan"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+              >
+                {lang === 'id' ? 'Layanan & Harga' : 'Services & Pricing'}
+              </a>
+              <a
+                href="#barber"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+              >
+                {lang === 'id' ? 'Tim Kapster' : 'Our Barbers'}
+              </a>
+              <a
+                href="#produk"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+              >
+                {lang === 'id' ? 'Produk Grooming' : 'Products'}
+              </a>
+              <a
+                href="#cara-booking"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+              >
+                {lang === 'id' ? 'Cara Booking' : 'How to Book'}
+              </a>
+            </nav>
+
+            <div className="sm:hidden pt-3 border-t border-zinc-100 grid grid-cols-2 gap-2.5">
+              {customerName ? (
+                <>
+                  <Link
+                    href="/customer/riwayat"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 text-sm font-semibold"
+                  >
+                    <History className="w-4 h-4 text-zinc-600" />
+                    <span>{lang === 'id' ? 'Riwayat' : 'My Orders'}</span>
+                  </Link>
+                  <Link
+                    href="/customer/booking"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold"
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                    <span>{lang === 'id' ? 'Booking' : 'Book'}</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/customer/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 text-sm font-semibold"
+                  >
+                    <LogIn className="w-4 h-4 text-zinc-600" />
+                    <span>{lang === 'id' ? 'Masuk' : 'Sign In'}</span>
+                  </Link>
+                  <Link
+                    href="/customer/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>{lang === 'id' ? 'Daftar' : 'Register'}</span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero Section */}

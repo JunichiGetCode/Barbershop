@@ -298,8 +298,8 @@ export default function CustomerBookingPage() {
             </div>
 
             {/* 3. Tanggal & 4. Jam Kedatangan */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-              <div className="sm:col-span-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-5">
                 <label className="block text-zinc-900 font-bold mb-3 text-base">
                   {t('booking.step3')}
                 </label>
@@ -313,11 +313,11 @@ export default function CustomerBookingPage() {
                 />
               </div>
 
-              <div className="sm:col-span-7">
+              <div className="lg:col-span-7">
                 <label className="block text-zinc-900 font-bold mb-3 text-base">
                   {t('booking.step4')}
                 </label>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                   {TIME_SLOTS.map((slot) => {
                     const isSelected = jam === slot;
                     return (

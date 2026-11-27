@@ -184,8 +184,8 @@ export default function PelangganPage() {
         <h2 className="text-sm font-bold text-zinc-950 uppercase tracking-wider mb-4">
           Tambah Pelanggan Baru
         </h2>
-        <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-12 gap-4 text-sm">
-          <div className="sm:col-span-5">
+        <form onSubmit={handleCreate} className="grid grid-cols-1 lg:grid-cols-12 gap-4 text-sm">
+          <div className="lg:col-span-5">
             <input
               type="text"
               required
@@ -195,7 +195,7 @@ export default function PelangganPage() {
               className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all text-sm font-medium"
             />
           </div>
-          <div className="sm:col-span-5">
+          <div className="lg:col-span-5">
             <input
               type="text"
               required
@@ -205,7 +205,7 @@ export default function PelangganPage() {
               className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all text-sm font-medium"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div className="lg:col-span-2">
             <button
               type="submit"
               disabled={submitting}

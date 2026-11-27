@@ -86,13 +86,21 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Toggle Button */}
-      <div className="md:hidden fixed top-4 left-4 z-50 no-print">
+      {/* Clean Sticky Mobile Topbar (prevents floating button overlap on scroll) */}
+      <div className="md:hidden sticky top-0 z-30 h-16 px-4 bg-white border-b border-zinc-200/90 flex items-center justify-between no-print">
+        <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+          <span className="text-xl">💈</span>
+          <span className="text-base font-bold tracking-tight text-zinc-950">
+            Barbershop <span className="text-zinc-400 font-medium">POS</span>
+          </span>
+        </Link>
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="p-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-950 shadow-md focus:outline-none"
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open Menu"
+          className="p-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-900 shadow-xs focus:outline-none"
         >
-          {isOpen ? <X className="w-5 h-5 text-zinc-950" /> : <Menu className="w-5 h-5 text-zinc-950" />}
+          <Menu className="w-5 h-5" />
         </button>
       </div>
 
@@ -106,23 +114,31 @@ export default function Sidebar() {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 left-0 h-screen w-64 bg-white text-zinc-800 border-r border-zinc-200/90 z-40 flex flex-col justify-between transition-transform duration-200 sidebar ${
+        className={`fixed top-0 left-0 h-screen w-64 bg-white text-zinc-800 border-r border-zinc-200/90 z-50 flex flex-col justify-between transition-transform duration-200 sidebar ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <div>
+        <div className="flex-1 flex flex-col min-h-0">
           {/* Brand */}
-          <div className="h-20 px-6 border-b border-zinc-100 flex items-center justify-between">
+          <div className="h-20 px-6 border-b border-zinc-100 flex items-center justify-between shrink-0">
             <Link href="/admin/dashboard" className="flex items-center gap-3">
               <span className="text-xl">💈</span>
               <span className="text-base font-bold tracking-tight text-zinc-950">
                 Barbershop <span className="text-zinc-400 font-medium">POS</span>
               </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close Menu"
+              className="md:hidden p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-4 space-y-1.5">
+          <nav className="p-4 space-y-1.5 overflow-y-auto flex-1">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const isActive =
