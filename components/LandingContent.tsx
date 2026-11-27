@@ -8,9 +8,9 @@ import {
   ArrowRight,
   CalendarCheck,
   Clock,
+  History,
   LogIn,
   UserPlus,
-  User,
 } from 'lucide-react';
 
 interface Layanan {
@@ -88,13 +88,22 @@ export default function LandingContent({
             <LanguageToggle />
 
             {customerName ? (
-              <Link
-                href="/customer/booking"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-              >
-                <User className="w-4 h-4 text-zinc-300" />
-                <span>{lang === 'id' ? 'Booking Saya' : 'My Bookings'}</span>
-              </Link>
+              <>
+                <Link
+                  href="/customer/riwayat"
+                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <History className="w-4 h-4 text-zinc-600" />
+                  <span>{lang === 'id' ? 'Riwayat Pesanan' : 'My Orders'}</span>
+                </Link>
+                <Link
+                  href="/customer/booking"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <CalendarCheck className="w-4 h-4 text-zinc-300" />
+                  <span>{lang === 'id' ? 'Booking' : 'Book'}</span>
+                </Link>
+              </>
             ) : (
               <>
                 <Link
@@ -152,7 +161,15 @@ export default function LandingContent({
                 <span>{lang === 'id' ? 'Booking Jadwal Sekarang' : 'Book Appointment Now'}</span>
               </Link>
 
-              {!customerName && (
+              {customerName ? (
+                <Link
+                  href="/customer/riwayat"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <History className="w-5 h-5 text-zinc-600" />
+                  <span>{lang === 'id' ? 'Riwayat Pesanan Saya' : 'My Order History'}</span>
+                </Link>
+              ) : (
                 <Link
                   href="/customer/register"
                   className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs whitespace-nowrap"
@@ -449,6 +466,9 @@ export default function LandingContent({
               </a>
               <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
                 {lang === 'id' ? 'Booking Online' : 'Book Online'}
+              </Link>
+              <Link href="/customer/riwayat" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {lang === 'id' ? 'Riwayat Pesanan' : 'Order History'}
               </Link>
               <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
                 {lang === 'id' ? 'Masuk' : 'Sign In'}
