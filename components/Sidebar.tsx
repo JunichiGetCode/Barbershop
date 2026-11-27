@@ -116,7 +116,7 @@ export default function Sidebar() {
             <Link href="/admin/dashboard" className="flex items-center gap-3">
               <span className="text-xl">💈</span>
               <span className="text-base font-bold tracking-tight text-zinc-950">
-                Barbershop<span className="text-zinc-400 font-normal">.desk</span>
+                Barbershop <span className="text-zinc-400 font-medium">POS</span>
               </span>
             </Link>
           </div>

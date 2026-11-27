@@ -221,10 +221,18 @@ export default async function DashboardPage() {
               transaksiTerbaru.map((t) => (
                 <div key={t.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50/60 transition-colors">
                   <div className="min-w-0">
-                    <span className="font-mono font-bold text-zinc-950 block text-sm">
-                      {t.kode_transaksi}
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-zinc-950 text-sm">
+                        {t.kode_transaksi}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 font-semibold">
+                        {t.metode_pembayaran}
+                      </span>
+                    </div>
+                    <span className="text-xs text-zinc-600 block mt-0.5 truncate">
+                      {t.nama_pelanggan} &bull; {t.rincian_item}
                     </span>
-                    <span className="text-xs text-zinc-500 block mt-0.5">
+                    <span className="text-xs text-zinc-400 block mt-0.5">
                       {formatDate(t.createdAt)}
                     </span>
                   </div>

@@ -75,11 +75,17 @@ model Produk {
 }
 
 model Transaksi {
-  id             Int      @id @default(autoincrement())
-  kode_transaksi String   @unique
-  total_bayar    Int
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id                Int      @id @default(autoincrement())
+  kode_transaksi    String   @unique
+  nama_pelanggan    String   @default("Pelanggan Umum")
+  barber_nama       String?
+  rincian_item      String   @default("-")
+  metode_pembayaran String   @default("Tunai")
+  uang_bayar        Int      @default(0)
+  kembalian         Int      @default(0)
+  total_bayar       Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   @@map("transaksis")
 }

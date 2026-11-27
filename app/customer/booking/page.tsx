@@ -15,6 +15,9 @@ import {
   LogOut,
   CalendarCheck,
   Sparkles,
+  Pencil,
+  Trash2,
+  X,
 } from 'lucide-react';
 
 interface Layanan {
@@ -39,6 +42,8 @@ interface CustomerInfo {
 interface Booking {
   id: number;
   kode_booking: string;
+  layananId: number;
+  barberId: number;
   tanggal: string;
   jam: string;
   catatan: string | null;
@@ -74,31 +79,42 @@ export default function CustomerBookingPage() {
   const router = useRouter();
   const { t, lang } = useLanguage();
 
-  // Data states
   const [customer, setCustomer] = useState<CustomerInfo | null>(null);
   const [layanans, setLayanans] = useState<Layanan[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
 
-  // Loading states
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [busyBookingId, setBusyBookingId] = useState<number | null>(null);
 
-  // Form states
+  // Create Form states
   const [selectedLayananId, setSelectedLayananId] = useState<number | ''>('');
   const [selectedBarberId, setSelectedBarberId] = useState<number | ''>('');
   const [tanggal, setTanggal] = useState('');
   const [jam, setJam] = useState('');
   const [catatan, setCatatan] = useState('');
 
-  // Feedback states
+  // Edit Modal states
+  const [editItem, setEditItem] = useState<Booking | null>(null);
+  const [editLayananId, setEditLayananId] = useState<number | ''>('');
+  const [editBarberId, setEditBarberId] = useState<number | ''>('');
+  const [editTanggal, setEditTanggal] = useState('');
+  const [editJam, setEditJam] = useState('');
+  const [editCatatan, setEditCatatan] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
 
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
     setTanggal(today);
+
+    const params = new URLSearchParams(window.location.search);
+    const paramLayanan = Number(params.get('layanan'));
+    const paramBarber = Number(params.get('barber'));
 
     async function loadData() {
       try {
@@ -120,13 +136,17 @@ export default function CustomerBookingPage() {
         if (meData.customer) setCustomer(meData.customer);
         if (optionsData.layanans) {
           setLayanans(optionsData.layanans);
-          if (optionsData.layanans.length > 0) {
+          if (paramLayanan && optionsData.layanans.some((l: Layanan) => l.id === paramLayanan)) {
+            setSelectedLayananId(paramLayanan);
+          } else if (optionsData.layanans.length > 0) {
             setSelectedLayananId(optionsData.layanans[0].id);
           }
         }
         if (optionsData.barbers) {
           setBarbers(optionsData.barbers);
-          if (optionsData.barbers.length > 0) {
+          if (paramBarber && optionsData.barbers.some((b: Barber) => b.id === paramBarber)) {
+            setSelectedBarberId(paramBarber);
+          } else if (optionsData.barbers.length > 0) {
             setSelectedBarberId(optionsData.barbers[0].id);
           }
         }
@@ -207,6 +227,96 @@ export default function CustomerBookingPage() {
     }
   };
 
+  const handleCancelBooking = async (id: number) => {
+    if (
+      !confirm(
+        lang === 'id'
+          ? 'Yakin ingin membatalkan jadwal reservasi ini?'
+          : 'Are you sure you want to cancel this booking?'
+      )
+    )
+      return;
+
+    setBusyBookingId(id);
+    try {
+      const res = await fetch(`/api/customer/booking/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'cancel' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.booking) {
+        setBookings((prev) => prev.map((b) => (b.id === id ? data.booking : b)));
+      }
+    } finally {
+      setBusyBookingId(null);
+    }
+  };
+
+  const handleDeleteBooking = async (id: number) => {
+    if (
+      !confirm(
+        lang === 'id'
+          ? 'Hapus riwayat reservasi ini?'
+          : 'Remove this booking from history?'
+      )
+    )
+      return;
+
+    setBusyBookingId(id);
+    try {
+      const res = await fetch(`/api/customer/booking/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setBookings((prev) => prev.filter((b) => b.id !== id));
+      }
+    } finally {
+      setBusyBookingId(null);
+    }
+  };
+
+  const openEditModal = (b: Booking) => {
+    setEditItem(b);
+    setEditLayananId(b.layananId || b.layanan?.id || '');
+    setEditBarberId(b.barberId || b.barber?.id || '');
+    setEditTanggal(b.tanggal);
+    setEditJam(b.jam);
+    setEditCatatan(b.catatan || '');
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editItem) return;
+
+    setSavingEdit(true);
+    try {
+      const res = await fetch(`/api/customer/booking/${editItem.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          layananId: editLayananId,
+          barberId: editBarberId,
+          tanggal: editTanggal,
+          jam: editJam,
+          catatan: editCatatan,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.booking) {
+        setBookings((prev) => prev.map((b) => (b.id === editItem.id ? data.booking : b)));
+        setEditItem(null);
+        setFormSuccess(
+          lang === 'id'
+            ? `Jadwal reservasi ${editItem.kode_booking} berhasil diperbarui.`
+            : `Booking ${editItem.kode_booking} updated successfully.`
+        );
+      } else {
+        alert(data.error || 'Gagal memperbarui jadwal');
+      }
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const selectedLayanan = layanans.find((l) => l.id === Number(selectedLayananId));
   const selectedBarber = barbers.find((b) => b.id === Number(selectedBarberId));
 
@@ -215,7 +325,7 @@ export default function CustomerBookingPage() {
       <div className="min-h-screen bg-zinc-50 flex flex-col items-center justify-center text-zinc-600">
         <Loader2 className="w-8 h-8 animate-spin mb-4 text-zinc-950" />
         <span className="text-sm font-semibold">
-          {lang === 'id' ? 'Memuat portal reservasi...' : 'Loading booking portal...'}
+          {lang === 'id' ? 'Memuat halaman reservasi...' : 'Loading booking page...'}
         </span>
       </div>
     );
@@ -230,7 +340,7 @@ export default function CustomerBookingPage() {
             <Link href="/" className="flex items-center gap-2.5 group shrink-0">
               <span className="text-2xl">💈</span>
               <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950 group-hover:text-zinc-700 transition-colors">
-                Barbershop<span className="text-zinc-400 font-normal">.app</span>
+                Gentlemen Barbershop
               </span>
             </Link>
             <span className="text-zinc-300 hidden sm:inline">/</span>
@@ -239,7 +349,7 @@ export default function CustomerBookingPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
             <LanguageToggle />
 
             {customer && (
@@ -278,9 +388,7 @@ export default function CustomerBookingPage() {
             <div className="flex items-center justify-between pb-5 mb-8 border-b border-zinc-200">
               <div className="flex items-center gap-3">
                 <Scissors className="w-5 h-5 text-zinc-950" />
-                <h2 className="text-lg font-bold text-zinc-950">
-                  {t('booking.form_title')}
-                </h2>
+                <h2 className="text-lg font-bold text-zinc-950">{t('booking.form_title')}</h2>
               </div>
               <span className="text-xs font-mono font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-md">
                 {t('booking.step_badge')}
@@ -355,11 +463,7 @@ export default function CustomerBookingPage() {
                         }`}
                       >
                         <span className="font-bold text-base">{barber.nama}</span>
-                        <span
-                          className={`text-xs ${
-                            isSelected ? 'text-zinc-300' : 'text-zinc-500'
-                          }`}
-                        >
+                        <span className={`text-xs ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>
                           {barber.pengalaman}
                         </span>
                       </button>
@@ -432,12 +536,15 @@ export default function CustomerBookingPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600 pb-2.5 border-b border-zinc-200/70">
                   <span className="font-medium shrink-0">{t('booking.summary_service')}</span>
                   <span className="font-bold text-zinc-950 sm:text-right break-words">
-                    {selectedLayanan?.nama || '-'} ({selectedLayanan ? formatRupiah(selectedLayanan.harga) : '-'})
+                    {selectedLayanan?.nama || '-'} (
+                    {selectedLayanan ? formatRupiah(selectedLayanan.harga) : '-'})
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600 pb-2.5 border-b border-zinc-200/70">
                   <span className="font-medium shrink-0">{t('booking.summary_barber')}</span>
-                  <span className="font-bold text-zinc-950 sm:text-right">{selectedBarber?.nama || '-'}</span>
+                  <span className="font-bold text-zinc-950 sm:text-right">
+                    {selectedBarber?.nama || '-'}
+                  </span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600">
                   <span className="font-medium shrink-0">{t('booking.summary_schedule')}</span>
@@ -486,9 +593,7 @@ export default function CustomerBookingPage() {
                 <div className="py-14 text-center text-zinc-400 text-sm">
                   <Calendar className="w-10 h-10 mx-auto mb-3 text-zinc-300 stroke-[1.5]" />
                   <p className="font-bold text-zinc-700 text-base">{t('booking.empty_history')}</p>
-                  <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-                    {t('booking.empty_desc')}
-                  </p>
+                  <p className="text-xs sm:text-sm text-zinc-500 mt-1">{t('booking.empty_desc')}</p>
                 </div>
               ) : (
                 <div className="space-y-4 max-h-[620px] overflow-y-auto pr-1">
@@ -502,6 +607,8 @@ export default function CustomerBookingPage() {
                       badgeClass = 'bg-red-50 text-red-800 border-red-300 font-bold';
                     }
 
+                    const isBusy = busyBookingId === booking.id;
+
                     return (
                       <div
                         key={booking.id}
@@ -512,7 +619,7 @@ export default function CustomerBookingPage() {
                             {booking.kode_booking}
                           </span>
                           <span
-                            className={`px-3 py-1 rounded-full border text-xs ${badgeClass}`}
+                            className={`px-3 py-1 rounded-full border text-xs whitespace-nowrap ${badgeClass}`}
                           >
                             {booking.status}
                           </span>
@@ -527,7 +634,9 @@ export default function CustomerBookingPage() {
                           </div>
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1.5 border-b border-zinc-100">
                             <span className="font-medium shrink-0">Kapster:</span>
-                            <span className="font-bold text-zinc-950 sm:text-right">{booking.barber?.nama}</span>
+                            <span className="font-bold text-zinc-950 sm:text-right">
+                              {booking.barber?.nama}
+                            </span>
                           </div>
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                             <span className="font-medium shrink-0">Jadwal:</span>
@@ -541,6 +650,42 @@ export default function CustomerBookingPage() {
                             </div>
                           )}
                         </div>
+
+                        {/* Customer CRUD Actions */}
+                        <div className="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
+                          {booking.status === 'Menunggu Konfirmasi' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => openEditModal(booking)}
+                                className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold inline-flex items-center gap-1"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span>{lang === 'id' ? 'Ubah' : 'Edit'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleCancelBooking(booking.id)}
+                                className="px-3 py-1.5 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold"
+                              >
+                                {lang === 'id' ? 'Batalkan' : 'Cancel'}
+                              </button>
+                            </>
+                          )}
+                          {(booking.status === 'Dibatalkan' || booking.status === 'Selesai') && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDeleteBooking(booking.id)}
+                              className="px-3 py-1.5 rounded-lg text-zinc-500 hover:text-red-600 hover:bg-red-50 text-xs font-semibold inline-flex items-center gap-1"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{lang === 'id' ? 'Hapus' : 'Remove'}</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -551,13 +696,134 @@ export default function CustomerBookingPage() {
             {/* Quick Tips Box */}
             <div className="p-5 rounded-2xl border border-zinc-200 bg-zinc-50/70 text-sm text-zinc-600 space-y-2">
               <div className="font-bold text-zinc-900 text-sm">{t('booking.note_title')}</div>
-              <p className="text-xs sm:text-sm leading-relaxed">
-                {t('booking.note_desc')}
-              </p>
+              <p className="text-xs sm:text-sm leading-relaxed">{t('booking.note_desc')}</p>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Edit Booking Modal */}
+      {editItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-zinc-200 w-full max-w-lg p-6 sm:p-7 shadow-xl">
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100">
+              <div>
+                <h3 className="text-lg font-bold text-zinc-950">
+                  {lang === 'id' ? 'Ubah Jadwal Reservasi' : 'Edit Appointment'}
+                </h3>
+                <p className="text-xs font-mono text-zinc-500">{editItem.kode_booking}</p>
+              </div>
+              <button
+                onClick={() => setEditItem(null)}
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-sm">
+              <div>
+                <label className="block font-semibold text-zinc-700 mb-1">
+                  {lang === 'id' ? 'Paket Layanan' : 'Service Package'}
+                </label>
+                <select
+                  value={editLayananId}
+                  onChange={(e) => setEditLayananId(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl bg-white focus:outline-none focus:border-zinc-950"
+                >
+                  {layanans.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.nama} ({formatRupiah(l.harga)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 mb-1">
+                  {lang === 'id' ? 'Kapster / Barber' : 'Barber'}
+                </label>
+                <select
+                  value={editBarberId}
+                  onChange={(e) => setEditBarberId(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl bg-white focus:outline-none focus:border-zinc-950"
+                >
+                  {barbers.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-zinc-700 mb-1">
+                    {lang === 'id' ? 'Tanggal' : 'Date'}
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={new Date().toISOString().split('T')[0]}
+                    value={editTanggal}
+                    onChange={(e) => setEditTanggal(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl focus:outline-none focus:border-zinc-950"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-zinc-700 mb-1">
+                    {lang === 'id' ? 'Jam Kedatangan' : 'Time Slot'}
+                  </label>
+                  <select
+                    value={editJam}
+                    onChange={(e) => setEditJam(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl bg-white font-mono focus:outline-none focus:border-zinc-950"
+                  >
+                    {TIME_SLOTS.map((s) => (
+                      <option key={s} value={s}>
+                        {s} WIB
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-zinc-700 mb-1">
+                  {lang === 'id' ? 'Catatan' : 'Notes'}
+                </label>
+                <textarea
+                  rows={2}
+                  value={editCatatan}
+                  onChange={(e) => setEditCatatan(e.target.value)}
+                  className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl resize-none focus:outline-none focus:border-zinc-950"
+                />
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEditItem(null)}
+                  className="px-4 py-2.5 rounded-xl border border-zinc-300 text-zinc-700 font-semibold hover:bg-zinc-50"
+                >
+                  {lang === 'id' ? 'Batal' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold disabled:opacity-50"
+                >
+                  {savingEdit
+                    ? '...'
+                    : lang === 'id'
+                    ? 'Simpan Perubahan'
+                    : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

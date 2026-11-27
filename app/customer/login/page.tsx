@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   Loader2,
   AlertCircle,
-  Zap,
   CalendarCheck,
 } from 'lucide-react';
 
@@ -20,7 +19,6 @@ export default function CustomerLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
 
   const executeLogin = async (loginEmail: string, loginPass: string) => {
     setError('');
@@ -36,7 +34,6 @@ export default function CustomerLoginPage() {
       if (!res.ok) {
         setError(data.error || 'Email atau password salah!');
         setLoading(false);
-        setDemoLoading(false);
         return;
       }
 
@@ -45,7 +42,6 @@ export default function CustomerLoginPage() {
     } catch {
       setError('Terjadi kendala saat login. Silakan coba kembali.');
       setLoading(false);
-      setDemoLoading(false);
     }
   };
 
@@ -53,13 +49,6 @@ export default function CustomerLoginPage() {
     e.preventDefault();
     setLoading(true);
     await executeLogin(email, password);
-  };
-
-  const handleDemoLogin = async () => {
-    setEmail('customer@gmail.com');
-    setPassword('password');
-    setDemoLoading(true);
-    await executeLogin('customer@gmail.com', 'password');
   };
 
   return (
@@ -89,39 +78,6 @@ export default function CustomerLoginPage() {
           </p>
         </div>
 
-        {/* 1-Click Demo Customer Login */}
-        <div className="mb-6">
-          <button
-            type="button"
-            onClick={handleDemoLogin}
-            disabled={demoLoading || loading}
-            className="w-full py-3 px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-bold tracking-wide transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 shadow-xs"
-          >
-            {demoLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-                <span>Memproses demo...</span>
-              </>
-            ) : (
-              <>
-                <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-                <span>{t('auth.demo_customer_btn')}</span>
-              </>
-            )}
-          </button>
-          <p className="text-xs text-zinc-400 text-center mt-2 font-medium">
-            {t('auth.demo_customer_desc')}
-          </p>
-        </div>
-
-        <div className="relative flex py-2 items-center mb-6">
-          <div className="flex-grow border-t border-zinc-200"></div>
-          <span className="flex-shrink mx-3 text-xs text-zinc-400 font-semibold uppercase tracking-wider">
-            {t('auth.or_manual')}
-          </span>
-          <div className="flex-grow border-t border-zinc-200"></div>
-        </div>
-
         {error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl flex items-center gap-3">
             <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500" />
@@ -139,7 +95,7 @@ export default function CustomerLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="customer@gmail.com"
+              placeholder="nama@email.com"
               className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all text-sm"
             />
           </div>
@@ -160,8 +116,8 @@ export default function CustomerLoginPage() {
 
           <button
             type="submit"
-            disabled={loading || demoLoading}
-            className="w-full py-3 px-5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-sm font-bold transition-all mt-3 disabled:opacity-50 border border-zinc-200"
+            disabled={loading}
+            className="w-full py-3.5 px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-bold transition-all mt-3 disabled:opacity-50 shadow-sm"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -177,7 +133,7 @@ export default function CustomerLoginPage() {
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-zinc-100 flex flex-col gap-2.5 text-center text-xs sm:text-sm text-zinc-500">
+        <div className="mt-8 pt-6 border-t border-zinc-100 text-center text-xs sm:text-sm text-zinc-500">
           <div>
             {t('auth.no_account')}{' '}
             <Link
@@ -185,15 +141,6 @@ export default function CustomerLoginPage() {
               className="text-zinc-950 font-bold hover:underline"
             >
               {t('auth.register_now')}
-            </Link>
-          </div>
-          <div>
-            {t('auth.are_you_admin')}{' '}
-            <Link
-              href="/admin/login"
-              className="text-zinc-600 hover:text-zinc-950 underline font-medium"
-            >
-              {t('auth.to_admin_portal')}
             </Link>
           </div>
         </div>

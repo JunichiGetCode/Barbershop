@@ -20,12 +20,12 @@ async function main() {
   });
   console.log('Admin ready:', admin.email);
 
-  // 2. Seed Customer Demo
+  // 2. Seed Customer Default
   const demoCustomer = await prisma.customer.upsert({
     where: { email: 'customer@gmail.com' },
-    update: {},
+    update: { nama: 'Fatih Rahman' },
     create: {
-      nama: 'Fatih Rahman (Customer Demo)',
+      nama: 'Fatih Rahman',
       email: 'customer@gmail.com',
       password: hashedPassword,
       no_hp: '081234567890',
@@ -95,10 +95,46 @@ async function main() {
   if (countTransaksi === 0) {
     await prisma.transaksi.createMany({
       data: [
-        { kode_transaksi: 'TRX-20261120-001', total_bayar: 50000 },
-        { kode_transaksi: 'TRX-20261121-002', total_bayar: 115000 },
-        { kode_transaksi: 'TRX-20261122-003', total_bayar: 75000 },
-        { kode_transaksi: 'TRX-20261123-004', total_bayar: 95000 },
+        {
+          kode_transaksi: 'TRX-20261120-001',
+          nama_pelanggan: 'Budi Santoso',
+          barber_nama: 'Rian Pratama',
+          rincian_item: 'Gentleman Haircut + Wash (x1)',
+          metode_pembayaran: 'Tunai',
+          uang_bayar: 50000,
+          kembalian: 0,
+          total_bayar: 50000,
+        },
+        {
+          kode_transaksi: 'TRX-20261121-002',
+          nama_pelanggan: 'Ahmad Fauzi',
+          barber_nama: 'Dimas Setiawan',
+          rincian_item: 'Gentleman Haircut + Wash (x1), Pomade Strong Hold (x1)',
+          metode_pembayaran: 'QRIS',
+          uang_bayar: 115000,
+          kembalian: 0,
+          total_bayar: 115000,
+        },
+        {
+          kode_transaksi: 'TRX-20261122-003',
+          nama_pelanggan: 'Pelanggan Umum',
+          barber_nama: '-',
+          rincian_item: 'Matte Clay Natural Finish (x1)',
+          metode_pembayaran: 'Tunai',
+          uang_bayar: 100000,
+          kembalian: 25000,
+          total_bayar: 75000,
+        },
+        {
+          kode_transaksi: 'TRX-20261123-004',
+          nama_pelanggan: 'Doni Prasetyo',
+          barber_nama: 'Fajar Nugraha',
+          rincian_item: 'Hair Treatment & Creambath (x1), Beard Trim & Shave (x1)',
+          metode_pembayaran: 'Transfer',
+          uang_bayar: 90000,
+          kembalian: 0,
+          total_bayar: 90000,
+        },
       ],
     });
     console.log('Seeded sample Transaksi.');

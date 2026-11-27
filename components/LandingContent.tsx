@@ -6,11 +6,11 @@ import { useLanguage } from '@/lib/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
 import {
   ArrowRight,
-  ShieldCheck,
-  Scissors,
-  Check,
   CalendarCheck,
-  Sparkles,
+  Clock,
+  LogIn,
+  UserPlus,
+  User,
 } from 'lucide-react';
 
 interface Layanan {
@@ -36,9 +36,7 @@ interface LandingContentProps {
   layanans: Layanan[];
   barbers: Barber[];
   produks: Produk[];
-  totalTransaksi: number;
-  totalPelanggan: number;
-  totalBooking: number;
+  customerName?: string | null;
   serverHost?: string;
 }
 
@@ -54,105 +52,95 @@ export default function LandingContent({
   layanans,
   barbers,
   produks,
-  totalTransaksi,
-  totalBooking,
+  customerName,
   serverHost,
 }: LandingContentProps) {
-  const { t } = useLanguage();
+  const { lang } = useLanguage();
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 selection:bg-zinc-900 selection:text-white">
-      {/* Top Notification Bar */}
-      <div className="border-b border-zinc-200/80 bg-zinc-50 px-4 sm:px-8 py-2.5 text-xs sm:text-sm font-mono text-zinc-600 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-semibold">{t('demo.badge')}</span>
-        </div>
-        <div className="flex items-center gap-5 font-sans font-medium text-xs sm:text-sm">
-          <Link
-            href="/customer/booking"
-            className="text-zinc-600 hover:text-zinc-950 transition-colors flex items-center gap-1.5"
-          >
-            <span>{t('demo.customer_booking')}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
-          </Link>
-          <span className="text-zinc-300">|</span>
-          <Link
-            href="/admin/login"
-            className="text-zinc-600 hover:text-zinc-950 transition-colors flex items-center gap-1.5"
-          >
-            <span>{t('demo.admin_portal')}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
-          </Link>
-        </div>
-      </div>
-
       {/* Navigation Header */}
-      <header className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-zinc-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
             <span className="text-2xl">💈</span>
             <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950">
-              Barbershop<span className="text-zinc-400 font-normal">.app</span>
+              Gentlemen Barbershop
             </span>
-          </div>
+          </Link>
 
           <nav className="hidden lg:flex items-center gap-8 text-sm sm:text-base font-semibold text-zinc-600">
             <a href="#layanan" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('nav.services')}
+              {lang === 'id' ? 'Layanan & Harga' : 'Services & Pricing'}
             </a>
             <a href="#barber" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('nav.barbers')}
+              {lang === 'id' ? 'Tim Kapster' : 'Our Barbers'}
             </a>
             <a href="#produk" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('nav.products')}
+              {lang === 'id' ? 'Produk Grooming' : 'Products'}
             </a>
-            <a href="#portals" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('nav.portals')}
-            </a>
-            <a href="#arsitektur" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('nav.architecture')}
+            <a href="#cara-booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+              {lang === 'id' ? 'Cara Booking' : 'How to Book'}
             </a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Language Switcher */}
             <LanguageToggle />
 
-            <Link
-              href="/customer/booking"
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-            >
-              <CalendarCheck className="w-4 h-4 text-zinc-600" />
-              <span>{t('nav.booking_btn')}</span>
-            </Link>
+            {customerName ? (
+              <Link
+                href="/customer/booking"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
+              >
+                <User className="w-4 h-4 text-zinc-300" />
+                <span>{lang === 'id' ? 'Booking Saya' : 'My Bookings'}</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/customer/login"
+                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <LogIn className="w-4 h-4 text-zinc-600 hidden sm:inline" />
+                  <span>{lang === 'id' ? 'Masuk' : 'Sign In'}</span>
+                </Link>
 
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-            >
-              <span>{t('nav.admin_btn')}</span>
-              <ArrowRight className="w-4 h-4 text-zinc-400" />
-            </Link>
+                <Link
+                  href="/customer/register"
+                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <UserPlus className="w-4 h-4 text-zinc-300 hidden sm:inline" />
+                  <span>{lang === 'id' ? 'Daftar' : 'Register'}</span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="pt-20 pb-20 sm:pt-28 sm:pb-28 border-b border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-6 text-center sm:text-left">
+      <section className="pt-16 pb-20 sm:pt-24 sm:pb-24 border-b border-zinc-200/80">
+        <div className="max-w-6xl mx-auto px-6">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-semibold mb-6">
-              <Sparkles className="w-3.5 h-3.5 text-zinc-950" />
-              <span>{t('hero.badge')}</span>
+              <Clock className="w-3.5 h-3.5 text-emerald-600" />
+              <span>
+                {lang === 'id'
+                  ? 'Buka Setiap Hari • 09:00 – 21:00 WIB'
+                  : 'Open Daily • 09:00 AM – 09:00 PM'}
+              </span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-950 leading-[1.15]">
-              {t('hero.title')}
+              {lang === 'id'
+                ? 'Potong rambut rapi, tepat waktu, tanpa antre lama.'
+                : 'Sharp haircuts, right on time, without the wait.'}
             </h1>
 
             <p className="mt-6 text-lg sm:text-xl text-zinc-600 max-w-2xl leading-relaxed">
-              {t('hero.desc')}
+              {lang === 'id'
+                ? 'Nikmati perawatan rambut pria terbaik bersama kapster berpengalaman. Pilih layanan, tentukan kapster favorit, dan reservasi jadwal kedatangan Anda secara online.'
+                : 'Experience classic and modern gentlemen grooming with experienced barbers. Choose your service, pick your barber, and book your arrival time online.'}
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
@@ -161,196 +149,83 @@ export default function LandingContent({
                 className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-base font-bold transition-all shadow-md whitespace-nowrap"
               >
                 <CalendarCheck className="w-5 h-5 text-zinc-300" />
-                <span>{t('hero.btn_booking')}</span>
+                <span>{lang === 'id' ? 'Booking Jadwal Sekarang' : 'Book Appointment Now'}</span>
               </Link>
 
-              <Link
-                href="/admin/login"
-                className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs whitespace-nowrap"
-              >
-                <ShieldCheck className="w-5 h-5 text-zinc-600" />
-                <span>{t('hero.btn_admin')}</span>
-              </Link>
+              {!customerName && (
+                <Link
+                  href="/customer/register"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs whitespace-nowrap"
+                >
+                  <UserPlus className="w-5 h-5 text-zinc-600" />
+                  <span>{lang === 'id' ? 'Daftar Akun Pelanggan' : 'Create Customer Account'}</span>
+                </Link>
+              )}
 
               <a
                 href="#layanan"
-                className="inline-flex items-center justify-center px-5 sm:px-6 py-3.5 text-zinc-600 hover:text-zinc-950 text-base font-semibold transition-all whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-3.5 text-zinc-600 hover:text-zinc-950 text-base font-semibold transition-all whitespace-nowrap"
               >
-                <span>{t('hero.btn_services')}</span>
+                <span>{lang === 'id' ? 'Lihat Daftar Harga' : 'View Price List'}</span>
+                <ArrowRight className="w-4 h-4" />
               </a>
             </div>
           </div>
 
-          {/* Key Facts / Metrics */}
+          {/* Key Store Highlights */}
           <div className="mt-16 pt-10 border-t border-zinc-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-left">
             <div className="min-w-0">
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
+              <p className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
                 {layanans.length}
               </p>
-              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
-                {t('hero.stat_services')}
+              <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-1.5">
+                {lang === 'id' ? 'Pilihan Paket Layanan' : 'Grooming Packages'}
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
+              <p className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
                 {barbers.length}
               </p>
-              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
-                {t('hero.stat_barbers')}
+              <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-1.5">
+                {lang === 'id' ? 'Kapster Berpengalaman' : 'Master Barbers'}
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
-                {totalBooking}
+              <p className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+                {produks.length}
               </p>
-              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
-                {t('hero.stat_bookings')}
+              <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-1.5">
+                {lang === 'id' ? 'Produk Perawatan Pria' : 'Styling Products'}
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
-                {totalTransaksi}
+              <p className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+                09–21
               </p>
-              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
-                {t('hero.stat_transactions')}
+              <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-1.5">
+                {lang === 'id' ? 'Jam Operasional Setiap Hari' : 'Daily Opening Hours'}
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Dual Portals Section */}
-      <section id="portals" className="py-24 border-b border-zinc-200/80 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="max-w-2xl mb-14">
-            <span className="text-xs sm:text-sm font-mono text-zinc-500 uppercase tracking-wider font-bold">
-              {t('portals.tag')}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 mt-2">
-              {t('portals.title')}
-            </h2>
-            <p className="text-base sm:text-lg text-zinc-600 mt-3 leading-relaxed">
-              {t('portals.desc')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Customer Portal Card */}
-            <div className="p-8 sm:p-10 rounded-2xl border border-zinc-200 bg-zinc-50/60 hover:border-zinc-300 transition-all flex flex-col justify-between shadow-xs">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-2xl mb-5 shadow-xs">
-                  ✂️
-                </div>
-                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3 break-all sm:break-normal">
-                  /customer/login &bull; /customer/booking
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-zinc-950">
-                  {t('portals.customer_title')}
-                </h3>
-                <p className="text-sm sm:text-base text-zinc-600 mt-2.5 leading-relaxed">
-                  {t('portals.customer_desc')}
-                </p>
-
-                <ul className="mt-6 space-y-3 text-sm sm:text-base text-zinc-700">
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.c1')}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.c2')}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.c3')}</span>
-                  </li>
-                  <li className="flex items-center gap-3 font-medium text-zinc-900">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.c4')}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between gap-4 flex-wrap">
-                <Link
-                  href="/customer/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-                >
-                  <span>{t('portals.customer_btn')}</span>
-                  <ArrowRight className="w-4 h-4 text-zinc-400" />
-                </Link>
-                <Link
-                  href="/customer/register"
-                  className="text-sm font-semibold text-zinc-600 hover:text-zinc-950 underline whitespace-nowrap"
-                >
-                  {t('portals.register_link')}
-                </Link>
-              </div>
-            </div>
-
-            {/* Admin Portal Card */}
-            <div className="p-8 sm:p-10 rounded-2xl border border-zinc-200 bg-zinc-50/60 hover:border-zinc-300 transition-all flex flex-col justify-between shadow-xs">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-2xl mb-5 shadow-xs">
-                  💈
-                </div>
-                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3 break-all sm:break-normal">
-                  /admin/login &bull; /admin/dashboard
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-zinc-950">
-                  {t('portals.admin_title')}
-                </h3>
-                <p className="text-sm sm:text-base text-zinc-600 mt-2.5 leading-relaxed">
-                  {t('portals.admin_desc')}
-                </p>
-
-                <ul className="mt-6 space-y-3 text-sm sm:text-base text-zinc-700">
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.a1')}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.a2')}</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.a3')}</span>
-                  </li>
-                  <li className="flex items-center gap-3 font-medium text-zinc-900">
-                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{t('portals.a4')}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between gap-4 flex-wrap">
-                <Link
-                  href="/admin/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-                >
-                  <span>{t('portals.admin_btn')}</span>
-                  <ArrowRight className="w-4 h-4 text-zinc-400" />
-                </Link>
-                <span className="text-sm font-mono text-zinc-500 font-medium whitespace-nowrap">admin@admin.com</span>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Services Section */}
-      <section id="layanan" className="py-24 border-b border-zinc-200/80 bg-zinc-50/50">
+      <section id="layanan" className="py-20 sm:py-24 border-b border-zinc-200/80 bg-zinc-50/50">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-12">
             <span className="text-xs sm:text-sm font-mono text-zinc-500 uppercase tracking-wider font-bold">
-              {t('services.tag')}
+              {lang === 'id' ? 'DAFTAR LAYANAN & HARGA' : 'SERVICES & PRICING'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 mt-2">
-              {t('services.title')}
+              {lang === 'id'
+                ? 'Pilihan Paket Potong & Perawatan Rambut'
+                : 'Haircut & Grooming Menu'}
             </h2>
             <p className="text-base sm:text-lg text-zinc-600 mt-3 leading-relaxed">
-              {t('services.desc')}
+              {lang === 'id'
+                ? 'Seluruh layanan sudah termasuk konsultasi gaya rambut, pencucian rambut bersih, dan penataan pomade.'
+                : 'Every package includes style consultation, refreshing hair wash, and signature pomade styling.'}
             </p>
           </div>
 
@@ -361,13 +236,17 @@ export default function LandingContent({
                 className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-50 transition-colors"
               >
                 <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-                  <span className="font-mono text-sm sm:text-base text-zinc-400 font-bold w-6 shrink-0 pt-0.5 sm:pt-0">
-                    0{index + 1}
+                  <span className="font-mono text-sm sm:text-base text-zinc-400 font-bold w-7 shrink-0 pt-0.5 sm:pt-0">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-base sm:text-lg text-zinc-950 break-words">{item.nama}</h3>
+                    <h3 className="font-bold text-base sm:text-lg text-zinc-950 break-words">
+                      {item.nama}
+                    </h3>
                     <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
-                      {t('services.included')}
+                      {lang === 'id'
+                        ? 'Konsultasi model • Cuci rambut • Styling pomade'
+                        : 'Style consultation • Hair wash • Pomade finish'}
                     </p>
                   </div>
                 </div>
@@ -376,10 +255,10 @@ export default function LandingContent({
                     {formatRupiah(item.harga)}
                   </span>
                   <Link
-                    href="/customer/booking"
-                    className="inline-flex px-4 py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 hover:border-zinc-900 transition-colors font-semibold text-zinc-800 hover:text-zinc-950 whitespace-nowrap"
+                    href={`/customer/booking?layanan=${item.id}`}
+                    className="inline-flex px-4 py-2 text-xs sm:text-sm rounded-xl bg-zinc-950 hover:bg-zinc-800 transition-colors font-semibold text-white whitespace-nowrap"
                   >
-                    {t('services.book_now')}
+                    {lang === 'id' ? 'Booking' : 'Book Slot'}
                   </Link>
                 </div>
               </div>
@@ -389,43 +268,47 @@ export default function LandingContent({
       </section>
 
       {/* Barbers Section */}
-      <section id="barber" className="py-24 border-b border-zinc-200/80 bg-white">
+      <section id="barber" className="py-20 sm:py-24 border-b border-zinc-200/80 bg-white">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-12">
             <span className="text-xs sm:text-sm font-mono text-zinc-500 uppercase tracking-wider font-bold">
-              {t('barbers.tag')}
+              {lang === 'id' ? 'TIM KAPSTER KAMI' : 'OUR BARBERS'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 mt-2">
-              {t('barbers.title')}
+              {lang === 'id' ? 'Kapster Ahli & Berpengalaman' : 'Experienced Master Barbers'}
             </h2>
             <p className="text-base sm:text-lg text-zinc-600 mt-3 leading-relaxed">
-              {t('barbers.desc')}
+              {lang === 'id'
+                ? 'Pilih langsung kapster langganan Anda saat melakukan reservasi jadwal potong rambut.'
+                : 'Choose your preferred barber directly when scheduling your appointment.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {barbers.map((b) => (
               <div
                 key={b.id}
-                className="p-7 sm:p-8 rounded-2xl border border-zinc-200 bg-zinc-50/50 hover:border-zinc-300 transition-all flex flex-col justify-between shadow-xs"
+                className="p-7 rounded-2xl border border-zinc-200 bg-zinc-50/50 hover:border-zinc-300 transition-all flex flex-col justify-between shadow-xs"
               >
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-zinc-950 text-white flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
                     {b.nama.charAt(0)}
                   </div>
                   <h3 className="font-bold text-zinc-950 text-lg sm:text-xl">{b.nama}</h3>
-                  <p className="text-sm font-medium text-zinc-500 mt-1">{b.pengalaman}</p>
+                  <p className="text-sm font-medium text-zinc-500 mt-1">
+                    {lang === 'id' ? `Pengalaman: ${b.pengalaman}` : `Experience: ${b.pengalaman}`}
+                  </p>
                 </div>
-                <div className="mt-8 pt-5 border-t border-zinc-200 flex items-center justify-between text-sm text-zinc-600">
+                <div className="mt-8 pt-5 border-t border-zinc-200 flex items-center justify-between gap-3 text-sm text-zinc-600">
                   <span className="inline-flex items-center gap-2 font-medium">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    {t('barbers.available')}
+                    {lang === 'id' ? 'Tersedia' : 'Available'}
                   </span>
                   <Link
-                    href="/customer/booking"
-                    className="text-zinc-950 font-bold hover:underline"
+                    href={`/customer/booking?barber=${b.id}`}
+                    className="text-zinc-950 font-bold hover:underline whitespace-nowrap"
                   >
-                    {t('barbers.pick')}
+                    {lang === 'id' ? 'Pilih Kapster →' : 'Book Barber →'}
                   </Link>
                 </div>
               </div>
@@ -435,97 +318,114 @@ export default function LandingContent({
       </section>
 
       {/* Products Section */}
-      <section id="produk" className="py-24 border-b border-zinc-200/80 bg-zinc-50/50">
+      <section id="produk" className="py-20 sm:py-24 border-b border-zinc-200/80 bg-zinc-50/50">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-12">
             <span className="text-xs sm:text-sm font-mono text-zinc-500 uppercase tracking-wider font-bold">
-              {t('products.tag')}
+              {lang === 'id' ? 'PRODUK PERAWATAN RAMBUT' : 'GROOMING PRODUCTS'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 mt-2">
-              {t('products.title')}
+              {lang === 'id'
+                ? 'Produk Styling & Perawatan di Barbershop'
+                : 'In-Store Hair Styling & Care Products'}
             </h2>
             <p className="text-base sm:text-lg text-zinc-600 mt-3 leading-relaxed">
-              {t('products.desc')}
+              {lang === 'id'
+                ? 'Tersedia untuk pembelian langsung di kasir barbershop kami dengan jaminan produk original.'
+                : 'Available for purchase directly at our barbershop counter.'}
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm max-w-4xl">
-            <div className="divide-y divide-zinc-100">
-              {produks.map((p) => (
-                <div
-                  key={p.id}
-                  className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50/50 transition-colors"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0" />
-                    <div className="min-w-0">
-                      <span className="font-bold text-zinc-950 text-base sm:text-lg block truncate">
-                        {p.nama_produk}
-                      </span>
-                      <span className="text-zinc-500 font-mono text-xs sm:text-sm mt-0.5 block">
-                        {t('products.stock')}: {p.stok} unit
-                      </span>
-                    </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl">
+            {produks.map((p) => (
+              <div
+                key={p.id}
+                className="p-6 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between gap-4 shadow-xs"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-bold text-zinc-950 text-base sm:text-lg">
+                      {p.nama_produk}
+                    </h3>
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                        p.stok > 0
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                      }`}
+                    >
+                      {p.stok > 0
+                        ? lang === 'id'
+                          ? `Stok: ${p.stok}`
+                          : `In Stock: ${p.stok}`
+                        : lang === 'id'
+                        ? 'Habis'
+                        : 'Sold Out'}
+                    </span>
                   </div>
-                  <span className="font-mono font-bold text-zinc-950 text-base sm:text-lg shrink-0 whitespace-nowrap">
+                </div>
+                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
+                  <span className="text-xs text-zinc-500">
+                    {lang === 'id' ? 'Tersedia di Gerai' : 'Available In-Store'}
+                  </span>
+                  <span className="font-mono font-extrabold text-zinc-950 text-base sm:text-lg">
                     {formatRupiah(p.harga)}
                   </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Technical Architecture */}
-      <section id="arsitektur" className="py-24 border-b border-zinc-200/80 bg-white">
+      {/* How to Book Section */}
+      <section id="cara-booking" className="py-20 sm:py-24 border-b border-zinc-200/80 bg-white">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-12">
             <span className="text-xs sm:text-sm font-mono text-zinc-500 uppercase tracking-wider font-bold">
-              {t('arch.tag')}
+              {lang === 'id' ? 'PANDUAN RESERVASI' : 'HOW IT WORKS'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 mt-2">
-              {t('arch.title')}
+              {lang === 'id'
+                ? 'Cara Mudah Reservasi Potong Rambut'
+                : 'Book Your Haircut in 3 Simple Steps'}
             </h2>
-            <p className="text-base sm:text-lg text-zinc-600 mt-3 leading-relaxed">
-              {t('arch.desc')}
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            <div className="p-7 sm:p-8 rounded-2xl bg-zinc-50/70 border border-zinc-200 shadow-xs">
-              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">
-                FRONTEND &bull; NEXT.JS 15
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold text-zinc-950">
-                {t('arch.fe_title')}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-7 rounded-2xl bg-zinc-50/70 border border-zinc-200">
+              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">01</span>
+              <h3 className="text-lg font-bold text-zinc-950">
+                {lang === 'id' ? 'Daftar atau Masuk Akun' : 'Sign Up or Sign In'}
               </h3>
-              <p className="text-sm sm:text-base text-zinc-600 mt-2.5 leading-relaxed">
-                {t('arch.fe_desc')}
+              <p className="text-sm text-zinc-600 mt-2 leading-relaxed">
+                {lang === 'id'
+                  ? 'Buat akun pelanggan menggunakan nama lengkap, email, dan nomor WhatsApp aktif Anda.'
+                  : 'Create your customer account using your full name, email, and active phone number.'}
               </p>
             </div>
 
-            <div className="p-7 sm:p-8 rounded-2xl bg-zinc-50/70 border border-zinc-200 shadow-xs">
-              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">
-                BACKEND &bull; NODE.JS
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold text-zinc-950">
-                {t('arch.be_title')}
+            <div className="p-7 rounded-2xl bg-zinc-50/70 border border-zinc-200">
+              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">02</span>
+              <h3 className="text-lg font-bold text-zinc-950">
+                {lang === 'id' ? 'Pilih Layanan & Jadwal' : 'Select Service & Time'}
               </h3>
-              <p className="text-sm sm:text-base text-zinc-600 mt-2.5 leading-relaxed">
-                {t('arch.be_desc')}
+              <p className="text-sm text-zinc-600 mt-2 leading-relaxed">
+                {lang === 'id'
+                  ? 'Pilih paket layanan potong rambut, kapster favorit, tanggal kunjungan, dan jam kedatangan.'
+                  : 'Pick your grooming package, preferred barber, appointment date, and arrival slot.'}
               </p>
             </div>
 
-            <div className="p-7 sm:p-8 rounded-2xl bg-zinc-50/70 border border-zinc-200 shadow-xs">
-              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">
-                DATABASE &bull; SQLITE
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold text-zinc-950">
-                {t('arch.db_title')}
+            <div className="p-7 rounded-2xl bg-zinc-50/70 border border-zinc-200">
+              <span className="font-mono text-xs font-bold text-zinc-500 block mb-3">03</span>
+              <h3 className="text-lg font-bold text-zinc-950">
+                {lang === 'id' ? 'Datang Tanpa Antre' : 'Arrive & Get Groomed'}
               </h3>
-              <p className="text-sm sm:text-base text-zinc-600 mt-2.5 leading-relaxed">
-                {t('arch.db_desc')}
+              <p className="text-sm text-zinc-600 mt-2 leading-relaxed">
+                {lang === 'id'
+                  ? 'Datang 5–10 menit sebelum jadwal dan tunjukkan kode booking Anda kepada kasir.'
+                  : 'Arrive 5–10 minutes prior to your slot and present your booking code at the counter.'}
               </p>
             </div>
           </div>
@@ -533,35 +433,38 @@ export default function LandingContent({
       </section>
 
       {/* Footer */}
-      <footer className="py-12 text-sm text-zinc-500 bg-zinc-50 border-t border-zinc-200/80">
+      <footer className="py-12 text-sm text-zinc-500 bg-zinc-50">
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-            <p className="font-medium">
-              &copy; {new Date().getFullYear()} Barbershop.app &bull; {t('footer.rights')}
-            </p>
-            <div className="flex items-center gap-4 sm:gap-6 font-semibold flex-wrap justify-center sm:justify-end">
-              <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-                {t('footer.customer_login')}
-              </Link>
+            <div>
+              <p className="font-bold text-zinc-900 text-base">💈 Gentlemen Barbershop</p>
+              <p className="text-xs text-zinc-500 mt-1">
+                &copy; {new Date().getFullYear()} Gentlemen Barbershop.{' '}
+                {lang === 'id' ? 'Seluruh Hak Cipta Dilindungi.' : 'All Rights Reserved.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-5 font-semibold flex-wrap justify-center sm:justify-end">
+              <a href="#layanan" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {lang === 'id' ? 'Layanan' : 'Services'}
+              </a>
               <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-                {t('footer.customer_booking')}
+                {lang === 'id' ? 'Booking Online' : 'Book Online'}
               </Link>
-              <Link href="/admin/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-                {t('footer.admin_portal')}
+              <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {lang === 'id' ? 'Masuk' : 'Sign In'}
+              </Link>
+              <Link href="/customer/register" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {lang === 'id' ? 'Daftar' : 'Register'}
               </Link>
             </div>
           </div>
 
-          {/* Cloud Server Hostname Indicator for Load Balancer */}
-          <div className="mt-8 pt-6 border-t border-zinc-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Served from: <strong className="text-zinc-950 font-bold bg-zinc-100 px-2.5 py-1 rounded-md border border-zinc-200">{serverHost || 'cloud-ws01'}</strong></span>
+          {serverHost && (
+            <div className="mt-6 pt-5 border-t border-zinc-200/70 flex items-center justify-center sm:justify-between text-xs font-mono text-zinc-400">
+              <span>Served from: {serverHost}</span>
+              <span className="hidden sm:inline">Gentlemen Barbershop Online System</span>
             </div>
-            <div className="text-zinc-400">
-              Azure Load Balancer Active &bull; Port 80 (HTTP)
-            </div>
-          </div>
+          )}
         </div>
       </footer>
     </div>

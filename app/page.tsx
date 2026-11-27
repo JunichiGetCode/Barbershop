@@ -1,31 +1,27 @@
 import React from 'react';
 import os from 'os';
 import { prisma } from '@/lib/prisma';
+import { getSessionCustomer } from '@/lib/auth';
 import LandingContent from '@/components/LandingContent';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [layanans, barbers, produks, totalTransaksi, totalPelanggan, totalBooking] =
-    await Promise.all([
-      prisma.layanan.findMany(),
-      prisma.barber.findMany(),
-      prisma.produk.findMany(),
-      prisma.transaksi.count(),
-      prisma.pelanggan.count(),
-      prisma.booking.count(),
-    ]);
+  const [layanans, barbers, produks, sessionCustomer] = await Promise.all([
+    prisma.layanan.findMany({ orderBy: { id: 'asc' } }),
+    prisma.barber.findMany({ orderBy: { id: 'asc' } }),
+    prisma.produk.findMany({ orderBy: { id: 'asc' } }),
+    getSessionCustomer(),
+  ]);
 
-  const serverHost = process.env.SERVER_NAME || os.hostname() || 'cloud-ws01';
+  const serverHost = process.env.SERVER_NAME || os.hostname() || 'web-01';
 
   return (
     <LandingContent
       layanans={layanans}
       barbers={barbers}
       produks={produks}
-      totalTransaksi={totalTransaksi}
-      totalPelanggan={totalPelanggan}
-      totalBooking={totalBooking}
+      customerName={sessionCustomer?.name || null}
       serverHost={serverHost}
     />
   );

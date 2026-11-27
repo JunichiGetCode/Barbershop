@@ -3,8 +3,8 @@ import './globals.css';
 import { LanguageProvider } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Barbershop Management & Online Booking System',
-  description: 'Sistem manajemen kasir & reservasi online barbershop modern dengan Next.js, React, Node.js & SQLite',
+  title: 'Barbershop — Layanan Potong Rambut & Reservasi Online',
+  description: 'Layanan potong rambut pria profesional, reservasi jadwal online, dan manajemen operasional barbershop modern.',
   icons: {
     icon: '/favicon.svg?v=2',
     shortcut: '/favicon.svg?v=2',
