@@ -225,34 +225,34 @@ export default function CustomerBookingPage() {
     <div className="min-h-screen bg-zinc-50 text-zinc-900 selection:bg-zinc-900 selection:text-white">
       {/* Top Header */}
       <header className="border-b border-zinc-200/90 bg-white sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5 group">
+        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
               <span className="text-2xl">💈</span>
               <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950 group-hover:text-zinc-700 transition-colors">
                 Barbershop<span className="text-zinc-400 font-normal">.app</span>
               </span>
             </Link>
-            <span className="text-zinc-300">/</span>
-            <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-zinc-100 text-zinc-800">
+            <span className="text-zinc-300 hidden sm:inline">/</span>
+            <span className="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-zinc-100 text-zinc-800 whitespace-nowrap hidden sm:inline-block">
               {t('booking.portal_badge')}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-3 sm:gap-6 shrink-0">
             <LanguageToggle />
 
             {customer && (
-              <div className="hidden sm:flex flex-col text-right">
-                <span className="text-sm font-bold text-zinc-950">{customer.nama}</span>
-                <span className="text-xs text-zinc-500 font-mono">{customer.email}</span>
+              <div className="hidden md:flex flex-col text-right max-w-[180px]">
+                <span className="text-sm font-bold text-zinc-950 truncate">{customer.nama}</span>
+                <span className="text-xs text-zinc-500 font-mono truncate">{customer.email}</span>
               </div>
             )}
 
             <button
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-bold transition-all shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-bold transition-all shadow-xs whitespace-nowrap"
             >
               <LogOut className="w-4 h-4 text-zinc-500" />
               <span>{loggingOut ? '...' : t('booking.logout')}</span>
@@ -424,24 +424,24 @@ export default function CustomerBookingPage() {
               </div>
 
               {/* Order Preview Summary */}
-              <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200 text-sm space-y-2">
+              <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 border border-zinc-200 text-sm space-y-3">
                 <div className="font-bold text-zinc-950 flex items-center gap-2 mb-3 text-base">
                   <Sparkles className="w-4 h-4 text-zinc-950" />
                   <span>{t('booking.summary_title')}</span>
                 </div>
-                <div className="flex justify-between text-zinc-600">
-                  <span className="font-medium">{t('booking.summary_service')}</span>
-                  <span className="font-bold text-zinc-950">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600 pb-2.5 border-b border-zinc-200/70">
+                  <span className="font-medium shrink-0">{t('booking.summary_service')}</span>
+                  <span className="font-bold text-zinc-950 sm:text-right break-words">
                     {selectedLayanan?.nama || '-'} ({selectedLayanan ? formatRupiah(selectedLayanan.harga) : '-'})
                   </span>
                 </div>
-                <div className="flex justify-between text-zinc-600">
-                  <span className="font-medium">{t('booking.summary_barber')}</span>
-                  <span className="font-bold text-zinc-950">{selectedBarber?.nama || '-'}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600 pb-2.5 border-b border-zinc-200/70">
+                  <span className="font-medium shrink-0">{t('booking.summary_barber')}</span>
+                  <span className="font-bold text-zinc-950 sm:text-right">{selectedBarber?.nama || '-'}</span>
                 </div>
-                <div className="flex justify-between text-zinc-600">
-                  <span className="font-medium">{t('booking.summary_schedule')}</span>
-                  <span className="font-bold text-zinc-950 font-mono">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-zinc-600">
+                  <span className="font-medium shrink-0">{t('booking.summary_schedule')}</span>
+                  <span className="font-bold text-zinc-950 font-mono sm:text-right">
                     {tanggal || '-'} {jam ? `@ ${jam} WIB` : ''}
                   </span>
                 </div>
@@ -518,25 +518,25 @@ export default function CustomerBookingPage() {
                           </span>
                         </div>
 
-                        <div className="pt-2 border-t border-zinc-100 space-y-1.5 text-zinc-600">
-                          <div className="flex justify-between">
-                            <span className="font-medium">Layanan:</span>
-                            <span className="font-bold text-zinc-950">
+                        <div className="pt-2 border-t border-zinc-100 space-y-2 text-zinc-600">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1.5 border-b border-zinc-100">
+                            <span className="font-medium shrink-0">Layanan:</span>
+                            <span className="font-bold text-zinc-950 sm:text-right break-words">
                               {booking.layanan?.nama} ({formatRupiah(booking.layanan?.harga || 0)})
                             </span>
                           </div>
-                          <div className="flex justify-between">
-                            <span className="font-medium">Kapster:</span>
-                            <span className="font-bold text-zinc-950">{booking.barber?.nama}</span>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1.5 border-b border-zinc-100">
+                            <span className="font-medium shrink-0">Kapster:</span>
+                            <span className="font-bold text-zinc-950 sm:text-right">{booking.barber?.nama}</span>
                           </div>
-                          <div className="flex justify-between">
-                            <span className="font-medium">Jadwal:</span>
-                            <span className="font-mono text-zinc-950 font-bold">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <span className="font-medium shrink-0">Jadwal:</span>
+                            <span className="font-mono text-zinc-950 font-bold sm:text-right">
                               {booking.tanggal} @ {booking.jam} WIB
                             </span>
                           </div>
                           {booking.catatan && (
-                            <div className="pt-1.5 text-xs text-zinc-600 italic bg-zinc-50 p-2.5 rounded-lg border border-zinc-100">
+                            <div className="pt-2 text-xs text-zinc-600 italic bg-zinc-50 p-2.5 rounded-lg border border-zinc-100 break-words">
                               &ldquo;{booking.catatan}&rdquo;
                             </div>
                           )}

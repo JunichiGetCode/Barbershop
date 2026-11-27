@@ -107,23 +107,29 @@ export default async function DashboardPage() {
       </div>
 
       {/* Modern Minimalist Stat Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {cards.map((c) => (
           <Link
             key={c.title}
             href={c.href}
-            className={`p-5 rounded-2xl border transition-all group block shadow-xs ${
+            className={`p-5 sm:p-6 rounded-2xl border transition-all group block shadow-xs ${
               c.highlight
                 ? 'bg-amber-50/50 border-amber-300 hover:border-amber-400'
                 : 'bg-white border-zinc-200 hover:border-zinc-300'
             }`}
           >
             <p className="text-xs sm:text-sm text-zinc-500 font-semibold truncate">{c.title}</p>
-            <div className="mt-2.5 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+            <div className="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950">
                 {c.count}
               </span>
-              <span className={`text-xs font-semibold ${c.highlight ? 'text-amber-800' : 'text-zinc-400'}`}>
+              <span
+                className={`text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
+                  c.highlight
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : 'bg-zinc-100 text-zinc-600'
+                }`}
+              >
                 {c.unit}
               </span>
             </div>
@@ -156,12 +162,12 @@ export default async function DashboardPage() {
               </div>
             ) : (
               bookingTerbaru.map((b) => (
-                <div key={b.id} className="p-5 flex items-center justify-between hover:bg-zinc-50/60 transition-colors">
-                  <div>
-                    <div className="flex items-center gap-2.5">
+                <div key={b.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50/60 transition-colors">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="font-bold text-zinc-950 text-base">{b.customer.nama}</span>
                       <span
-                        className={`text-xs px-2.5 py-0.5 rounded-full border font-bold ${
+                        className={`text-xs px-2.5 py-0.5 rounded-full border font-bold whitespace-nowrap ${
                           b.status === 'Dikonfirmasi'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                             : b.status === 'Selesai'
@@ -172,11 +178,11 @@ export default async function DashboardPage() {
                         {b.status}
                       </span>
                     </div>
-                    <div className="text-xs sm:text-sm text-zinc-500 mt-1 font-medium">
+                    <div className="text-xs sm:text-sm text-zinc-500 mt-1 font-medium truncate">
                       {b.layanan.nama} &bull; Kapster: <strong className="text-zinc-800">{b.barber.nama}</strong>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right shrink-0">
                     <span className="font-mono text-zinc-950 font-bold block text-sm">
                       {b.tanggal}
                     </span>
@@ -213,8 +219,8 @@ export default async function DashboardPage() {
               </div>
             ) : (
               transaksiTerbaru.map((t) => (
-                <div key={t.id} className="p-5 flex items-center justify-between hover:bg-zinc-50/60 transition-colors">
-                  <div>
+                <div key={t.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50/60 transition-colors">
+                  <div className="min-w-0">
                     <span className="font-mono font-bold text-zinc-950 block text-sm">
                       {t.kode_transaksi}
                     </span>
@@ -222,7 +228,7 @@ export default async function DashboardPage() {
                       {formatDate(t.createdAt)}
                     </span>
                   </div>
-                  <div className="text-right font-extrabold text-zinc-950 font-mono text-base sm:text-lg">
+                  <div className="sm:text-right font-extrabold text-zinc-950 font-mono text-base sm:text-lg shrink-0">
                     {formatRupiah(t.total_bayar)}
                   </div>
                 </div>

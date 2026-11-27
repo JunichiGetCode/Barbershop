@@ -28,7 +28,7 @@ export default function AdminLayout({
 
       <div className="flex-1 flex">
         <Sidebar />
-        <main className="flex-1 md:ml-60 p-4 sm:p-8 w-full max-w-full overflow-x-hidden main-content">
+        <main className="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 w-full max-w-full overflow-x-hidden main-content">
           {children}
         </main>
       </div>

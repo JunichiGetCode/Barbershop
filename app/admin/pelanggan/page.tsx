@@ -240,13 +240,13 @@ export default function PelangganPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse text-sm min-w-[650px]">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50 text-zinc-600 font-bold text-xs uppercase tracking-wider">
                 <th className="py-4 px-6 w-16">No</th>
-                <th className="py-4 px-6">Nama Pelanggan</th>
-                <th className="py-4 px-6">WhatsApp</th>
-                <th className="py-4 px-6 text-right w-44">Aksi</th>
+                <th className="py-4 px-6 min-w-[200px]">Nama Pelanggan</th>
+                <th className="py-4 px-6 min-w-[180px]">WhatsApp</th>
+                <th className="py-4 px-6 text-right w-44 whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">

@@ -87,39 +87,39 @@ export default function LandingContent({
 
       {/* Navigation Header */}
       <header className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             <span className="text-2xl">💈</span>
             <span className="font-extrabold tracking-tight text-lg sm:text-xl text-zinc-950">
               Barbershop<span className="text-zinc-400 font-normal">.app</span>
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm sm:text-base font-semibold text-zinc-600">
-            <a href="#layanan" className="hover:text-zinc-950 transition-colors">
+          <nav className="hidden lg:flex items-center gap-8 text-sm sm:text-base font-semibold text-zinc-600">
+            <a href="#layanan" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('nav.services')}
             </a>
-            <a href="#barber" className="hover:text-zinc-950 transition-colors">
+            <a href="#barber" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('nav.barbers')}
             </a>
-            <a href="#produk" className="hover:text-zinc-950 transition-colors">
+            <a href="#produk" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('nav.products')}
             </a>
-            <a href="#portals" className="hover:text-zinc-950 transition-colors">
+            <a href="#portals" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('nav.portals')}
             </a>
-            <a href="#arsitektur" className="hover:text-zinc-950 transition-colors">
+            <a href="#arsitektur" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('nav.architecture')}
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Language Switcher */}
             <LanguageToggle />
 
             <Link
               href="/customer/booking"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs"
+              className="hidden sm:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
             >
               <CalendarCheck className="w-4 h-4 text-zinc-600" />
               <span>{t('nav.booking_btn')}</span>
@@ -127,7 +127,7 @@ export default function LandingContent({
 
             <Link
               href="/admin/login"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
             >
               <span>{t('nav.admin_btn')}</span>
               <ArrowRight className="w-4 h-4 text-zinc-400" />
@@ -153,10 +153,10 @@ export default function LandingContent({
               {t('hero.desc')}
             </p>
 
-            <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <Link
                 href="/customer/booking"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-base font-bold transition-all shadow-md"
+                className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-base font-bold transition-all shadow-md whitespace-nowrap"
               >
                 <CalendarCheck className="w-5 h-5 text-zinc-300" />
                 <span>{t('hero.btn_booking')}</span>
@@ -164,7 +164,7 @@ export default function LandingContent({
 
               <Link
                 href="/admin/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs"
+                className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white text-zinc-900 text-base font-semibold transition-all shadow-xs whitespace-nowrap"
               >
                 <ShieldCheck className="w-5 h-5 text-zinc-600" />
                 <span>{t('hero.btn_admin')}</span>
@@ -172,7 +172,7 @@ export default function LandingContent({
 
               <a
                 href="#layanan"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 text-zinc-600 hover:text-zinc-950 text-base font-semibold transition-all"
+                className="inline-flex items-center justify-center px-5 sm:px-6 py-3.5 text-zinc-600 hover:text-zinc-950 text-base font-semibold transition-all whitespace-nowrap"
               >
                 <span>{t('hero.btn_services')}</span>
               </a>
@@ -180,36 +180,36 @@ export default function LandingContent({
           </div>
 
           {/* Key Facts / Metrics */}
-          <div className="mt-16 pt-10 border-t border-zinc-200/80 grid grid-cols-2 sm:grid-cols-4 gap-6 text-left">
-            <div>
-              <p className="text-3xl sm:text-5xl font-extrabold text-zinc-950 tracking-tight">
+          <div className="mt-16 pt-10 border-t border-zinc-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-left">
+            <div className="min-w-0">
+              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
                 {layanans.length}
               </p>
-              <p className="text-sm sm:text-base font-medium text-zinc-500 mt-1.5">
+              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
                 {t('hero.stat_services')}
               </p>
             </div>
-            <div>
-              <p className="text-3xl sm:text-5xl font-extrabold text-zinc-950 tracking-tight">
+            <div className="min-w-0">
+              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
                 {barbers.length}
               </p>
-              <p className="text-sm sm:text-base font-medium text-zinc-500 mt-1.5">
+              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
                 {t('hero.stat_barbers')}
               </p>
             </div>
-            <div>
-              <p className="text-3xl sm:text-5xl font-extrabold text-zinc-950 tracking-tight">
+            <div className="min-w-0">
+              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
                 {totalBooking}
               </p>
-              <p className="text-sm sm:text-base font-medium text-zinc-500 mt-1.5">
+              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
                 {t('hero.stat_bookings')}
               </p>
             </div>
-            <div>
-              <p className="text-3xl sm:text-5xl font-extrabold text-zinc-950 tracking-tight">
+            <div className="min-w-0">
+              <p className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-950 tracking-tight">
                 {totalTransaksi}
               </p>
-              <p className="text-sm sm:text-base font-medium text-zinc-500 mt-1.5">
+              <p className="text-xs sm:text-sm lg:text-base font-medium text-zinc-500 mt-1.5 break-words">
                 {t('hero.stat_transactions')}
               </p>
             </div>
@@ -239,7 +239,7 @@ export default function LandingContent({
                 <div className="w-12 h-12 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-2xl mb-5 shadow-xs">
                   ✂️
                 </div>
-                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3">
+                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3 break-all sm:break-normal">
                   /customer/login &bull; /customer/booking
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-zinc-950">
@@ -269,17 +269,17 @@ export default function LandingContent({
                 </ul>
               </div>
 
-              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between">
+              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between gap-4 flex-wrap">
                 <Link
                   href="/customer/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
                 >
                   <span>{t('portals.customer_btn')}</span>
                   <ArrowRight className="w-4 h-4 text-zinc-400" />
                 </Link>
                 <Link
                   href="/customer/register"
-                  className="text-sm font-semibold text-zinc-600 hover:text-zinc-950 underline"
+                  className="text-sm font-semibold text-zinc-600 hover:text-zinc-950 underline whitespace-nowrap"
                 >
                   {t('portals.register_link')}
                 </Link>
@@ -292,7 +292,7 @@ export default function LandingContent({
                 <div className="w-12 h-12 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-2xl mb-5 shadow-xs">
                   💈
                 </div>
-                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3">
+                <div className="inline-block px-3 py-1 rounded-full bg-zinc-200/70 text-zinc-800 text-xs font-mono font-semibold mb-3 break-all sm:break-normal">
                   /admin/login &bull; /admin/dashboard
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-zinc-950">
@@ -322,15 +322,15 @@ export default function LandingContent({
                 </ul>
               </div>
 
-              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between">
+              <div className="mt-10 pt-6 border-t border-zinc-200 flex items-center justify-between gap-4 flex-wrap">
                 <Link
                   href="/admin/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
                 >
                   <span>{t('portals.admin_btn')}</span>
                   <ArrowRight className="w-4 h-4 text-zinc-400" />
                 </Link>
-                <span className="text-sm font-mono text-zinc-500 font-medium">admin@admin.com</span>
+                <span className="text-sm font-mono text-zinc-500 font-medium whitespace-nowrap">admin@admin.com</span>
               </div>
             </div>
           </div>
@@ -356,28 +356,26 @@ export default function LandingContent({
             {layanans.map((item, index) => (
               <div
                 key={item.id}
-                className="p-6 flex items-center justify-between hover:bg-zinc-50 transition-colors"
+                className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-50 transition-colors"
               >
-                <div className="flex items-center gap-5">
-                  <span className="font-mono text-sm sm:text-base text-zinc-400 font-bold w-6">
+                <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+                  <span className="font-mono text-sm sm:text-base text-zinc-400 font-bold w-6 shrink-0 pt-0.5 sm:pt-0">
                     0{index + 1}
                   </span>
-                  <div>
-                    <h3 className="font-bold text-base sm:text-lg text-zinc-950">{item.nama}</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-base sm:text-lg text-zinc-950 break-words">{item.nama}</h3>
                     <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
                       {t('services.included')}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-5">
-                  <div className="text-right">
-                    <span className="font-mono font-bold text-base sm:text-lg text-zinc-950">
-                      {formatRupiah(item.harga)}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100">
+                  <span className="font-mono font-bold text-base sm:text-lg text-zinc-950 whitespace-nowrap">
+                    {formatRupiah(item.harga)}
+                  </span>
                   <Link
                     href="/customer/booking"
-                    className="inline-flex px-4 py-1.5 text-xs sm:text-sm rounded-lg border border-zinc-200 hover:border-zinc-900 transition-colors font-semibold text-zinc-800 hover:text-zinc-950"
+                    className="inline-flex px-4 py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 hover:border-zinc-900 transition-colors font-semibold text-zinc-800 hover:text-zinc-950 whitespace-nowrap"
                   >
                     {t('services.book_now')}
                   </Link>
@@ -454,12 +452,12 @@ export default function LandingContent({
               {produks.map((p) => (
                 <div
                   key={p.id}
-                  className="p-5 sm:p-6 flex items-center justify-between hover:bg-zinc-50/50 transition-colors"
+                  className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-50/50 transition-colors"
                 >
-                  <div className="flex items-center gap-4">
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-400" />
-                    <div>
-                      <span className="font-bold text-zinc-950 text-base sm:text-lg block">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-bold text-zinc-950 text-base sm:text-lg block truncate">
                         {p.nama_produk}
                       </span>
                       <span className="text-zinc-500 font-mono text-xs sm:text-sm mt-0.5 block">
@@ -467,7 +465,7 @@ export default function LandingContent({
                       </span>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-zinc-950 text-base sm:text-lg">
+                  <span className="font-mono font-bold text-zinc-950 text-base sm:text-lg shrink-0 whitespace-nowrap">
                     {formatRupiah(p.harga)}
                   </span>
                 </div>
@@ -534,18 +532,18 @@ export default function LandingContent({
 
       {/* Footer */}
       <footer className="py-12 text-sm text-zinc-500 bg-zinc-50 border-t border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
           <p className="font-medium">
             &copy; {new Date().getFullYear()} Barbershop.app &bull; {t('footer.rights')}
           </p>
-          <div className="flex items-center gap-6 font-semibold">
-            <Link href="/customer/login" className="hover:text-zinc-950 transition-colors">
+          <div className="flex items-center gap-4 sm:gap-6 font-semibold flex-wrap justify-center sm:justify-end">
+            <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('footer.customer_login')}
             </Link>
-            <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors">
+            <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('footer.customer_booking')}
             </Link>
-            <Link href="/admin/login" className="hover:text-zinc-950 transition-colors">
+            <Link href="/admin/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
               {t('footer.admin_portal')}
             </Link>
           </div>

@@ -246,13 +246,13 @@ export default function LayananPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse text-sm min-w-[650px]">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50 text-zinc-600 font-bold text-xs uppercase tracking-wider">
                 <th className="py-4 px-6 w-16">No</th>
-                <th className="py-4 px-6">Nama Paket Layanan</th>
-                <th className="py-4 px-6">Tarif Resmi</th>
-                <th className="py-4 px-6 text-right w-44">Aksi</th>
+                <th className="py-4 px-6 min-w-[220px]">Nama Paket Layanan</th>
+                <th className="py-4 px-6 min-w-[160px]">Tarif Resmi</th>
+                <th className="py-4 px-6 text-right w-44 whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">

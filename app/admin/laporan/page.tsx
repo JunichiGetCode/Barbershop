@@ -135,13 +135,13 @@ export default function LaporanPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse text-sm min-w-[600px]">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50 text-zinc-600 font-bold text-xs uppercase tracking-wider">
                 <th className="py-4 px-6 w-16">No</th>
-                <th className="py-4 px-6">Kode Transaksi</th>
-                <th className="py-4 px-6">Waktu Selesai</th>
-                <th className="py-4 px-6 text-right">Nominal</th>
+                <th className="py-4 px-6 min-w-[200px]">Kode Transaksi</th>
+                <th className="py-4 px-6 min-w-[180px]">Waktu Selesai</th>
+                <th className="py-4 px-6 text-right min-w-[140px] whitespace-nowrap">Nominal</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">

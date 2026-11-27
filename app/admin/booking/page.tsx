@@ -243,14 +243,14 @@ export default function AdminBookingPage() {
 
         {/* Bookings Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse text-sm min-w-[760px]">
             <thead>
               <tr className="border-b border-zinc-100 bg-zinc-50 text-zinc-600 font-bold text-xs uppercase tracking-wider">
-                <th className="py-4 px-6">Kode / Pelanggan</th>
-                <th className="py-4 px-6">Layanan &amp; Kapster</th>
-                <th className="py-4 px-6">Jadwal Kunjungan</th>
-                <th className="py-4 px-6">Status</th>
-                <th className="py-4 px-6 text-right w-64">Aksi Verifikasi</th>
+                <th className="py-4 px-6 min-w-[180px]">Kode / Pelanggan</th>
+                <th className="py-4 px-6 min-w-[200px]">Layanan &amp; Kapster</th>
+                <th className="py-4 px-6 min-w-[150px]">Jadwal Kunjungan</th>
+                <th className="py-4 px-6 min-w-[140px]">Status</th>
+                <th className="py-4 px-6 text-right min-w-[170px] whitespace-nowrap">Aksi Verifikasi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
@@ -337,17 +337,17 @@ export default function AdminBookingPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-6">
+                      <td className="py-4 px-6 whitespace-nowrap">
                         <span
-                          className={`inline-block px-3 py-1 rounded-full border text-xs ${badgeClass}`}
+                          className={`inline-block px-3 py-1 rounded-full border text-xs whitespace-nowrap ${badgeClass}`}
                         >
                           {item.status}
                         </span>
                       </td>
 
                       {/* Actions */}
-                      <td className="py-4 px-6 text-right">
-                        <div className="inline-flex items-center gap-2 flex-wrap justify-end">
+                      <td className="py-4 px-6 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2 flex-nowrap justify-end">
                           {item.status === 'Menunggu Konfirmasi' && (
                             <button
                               onClick={() => handleUpdateStatus(item.id, 'Dikonfirmasi')}
