@@ -1,4 +1,5 @@
 import React from 'react';
+import os from 'os';
 import { prisma } from '@/lib/prisma';
 import LandingContent from '@/components/LandingContent';
 
@@ -15,6 +16,8 @@ export default async function HomePage() {
       prisma.booking.count(),
     ]);
 
+  const serverHost = process.env.SERVER_NAME || os.hostname() || 'cloud-ws01';
+
   return (
     <LandingContent
       layanans={layanans}
@@ -23,6 +26,7 @@ export default async function HomePage() {
       totalTransaksi={totalTransaksi}
       totalPelanggan={totalPelanggan}
       totalBooking={totalBooking}
+      serverHost={serverHost}
     />
   );
 }

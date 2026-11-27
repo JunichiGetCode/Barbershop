@@ -25,8 +25,6 @@ Aplikasi **Barbershop** menyediakan solusi digital dua arah:
 1. **Bagi Pelanggan (Customer):** Reservasi mandiri jadwal potong rambut, memilih paket layanan, memilih kapster/barber andalan, memilih slot jam kedatangan, dan memantau status antrean secara real-time.
 2. **Bagi Pengelola (Admin & Kasir):** Manajemen antrean booking, mesin kasir POS cepat, buku kontak pelanggan (integrasi WhatsApp), katalog layanan, inventaris produk ritel, dan pencetakan laporan keuangan.
 
-Seluruh kode lama Laravel telah diarsipkan secara aman di folder `laravel_backup/`.
-
 ---
 
 ## ✨ Fitur Utama
@@ -83,8 +81,8 @@ DATABASE_URL="file:./database.sqlite"
 JWT_SECRET="barbershop-super-secret-jwt-key-2026"
 ```
 
-### 3. Migrasi & Seed Database (Opsional)
-Database awal SQLite sudah tersedia di `prisma/database.sqlite`. Untuk reset data:
+### 3. Inisialisasi & Seed Database
+Inisialisasi database SQLite baru dan jalankan seeder data awal:
 ```bash
 npx prisma generate
 npx prisma db push
@@ -97,7 +95,16 @@ npm run dev
 ```
 Buka browser Anda dan akses: **http://localhost:3000**
 
-### 5. Build Produksi
+### 5. Build Produksi & Deployment Cloud (Azure VM / Load Balancer)
+```bash
+npm run build
+npm start
+```
+
+#### ☁️ Panduan Deployment Cloud & Load Balancer:
+- **Server Name Indicator:** Set `SERVER_NAME="kelX-ws01"` pada VM 1 dan `SERVER_NAME="kelX-ws02"` pada VM 2 di file `.env`. Hostname ini akan otomatis muncul pada bagian footer aplikasi ("Served from: ...") untuk membuktikan distribusi trafik Load Balancer.
+- **Health Check Probe:** Endpoint `/api/health` dapat digunakan langsung oleh Azure Load Balancer Health Probe pada port 80 tanpa memerlukan token autentikasi.
+- **Cookie HTTP Port 80:** Set `COOKIE_SECURE="false"` pada `.env` agar cookie login berfungsi normal saat diakses melalui HTTP port 80.
 ```bash
 npm run build
 npm run start

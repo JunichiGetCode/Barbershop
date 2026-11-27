@@ -14,7 +14,7 @@ export default function AdminLayout({
         <div className="flex items-center gap-2">
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
           <span className="text-zinc-700 font-medium text-xs">
-            Admin Workspace &bull; Mode Portofolio Preview
+            Admin Workspace &bull; Barbershop POS &amp; Booking Management
           </span>
         </div>
         <Link

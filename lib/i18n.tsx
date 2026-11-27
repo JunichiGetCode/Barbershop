@@ -14,7 +14,7 @@ interface LanguageContextType {
 const translations: Record<Language, Record<string, string>> = {
   id: {
     // Top Bar
-    'demo.badge': 'DEMO PORTOFOLIO • FULLSTACK NEXT.JS 15 • PRISMA SQLITE',
+    'demo.badge': 'SISTEM CLOUD BARBERSHOP • NEXT.JS 15 & AZURE LOAD BALANCER',
     'demo.customer_booking': 'Reservasi Pelanggan',
     'demo.admin_portal': 'Portal Admin',
 
@@ -159,7 +159,7 @@ const translations: Record<Language, Record<string, string>> = {
   },
   en: {
     // Top Bar
-    'demo.badge': 'PORTFOLIO DEMO • FULLSTACK NEXT.JS 15 • PRISMA SQLITE',
+    'demo.badge': 'CLOUD BARBERSHOP SYSTEM • NEXT.JS 15 & AZURE LOAD BALANCER',
     'demo.customer_booking': 'Customer Booking',
     'demo.admin_portal': 'Admin Portal',
 

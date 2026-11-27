@@ -102,7 +102,8 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/api/') &&
     !pathname.startsWith('/api/auth/') &&
-    !pathname.startsWith('/api/customer/')
+    !pathname.startsWith('/api/customer/') &&
+    !pathname.startsWith('/api/health')
   ) {
     if (!adminToken) {
       return NextResponse.json({ error: 'Unauthorized admin' }, { status: 401 });

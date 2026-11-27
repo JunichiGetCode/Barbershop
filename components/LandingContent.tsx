@@ -39,6 +39,7 @@ interface LandingContentProps {
   totalTransaksi: number;
   totalPelanggan: number;
   totalBooking: number;
+  serverHost?: string;
 }
 
 function formatRupiah(amount: number) {
@@ -55,6 +56,7 @@ export default function LandingContent({
   produks,
   totalTransaksi,
   totalBooking,
+  serverHost,
 }: LandingContentProps) {
   const { t } = useLanguage();
 
@@ -532,20 +534,33 @@ export default function LandingContent({
 
       {/* Footer */}
       <footer className="py-12 text-sm text-zinc-500 bg-zinc-50 border-t border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <p className="font-medium">
-            &copy; {new Date().getFullYear()} Barbershop.app &bull; {t('footer.rights')}
-          </p>
-          <div className="flex items-center gap-4 sm:gap-6 font-semibold flex-wrap justify-center sm:justify-end">
-            <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('footer.customer_login')}
-            </Link>
-            <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('footer.customer_booking')}
-            </Link>
-            <Link href="/admin/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              {t('footer.admin_portal')}
-            </Link>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+            <p className="font-medium">
+              &copy; {new Date().getFullYear()} Barbershop.app &bull; {t('footer.rights')}
+            </p>
+            <div className="flex items-center gap-4 sm:gap-6 font-semibold flex-wrap justify-center sm:justify-end">
+              <Link href="/customer/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {t('footer.customer_login')}
+              </Link>
+              <Link href="/customer/booking" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {t('footer.customer_booking')}
+              </Link>
+              <Link href="/admin/login" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
+                {t('footer.admin_portal')}
+              </Link>
+            </div>
+          </div>
+
+          {/* Cloud Server Hostname Indicator for Load Balancer */}
+          <div className="mt-8 pt-6 border-t border-zinc-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Served from: <strong className="text-zinc-950 font-bold bg-zinc-100 px-2.5 py-1 rounded-md border border-zinc-200">{serverHost || 'cloud-ws01'}</strong></span>
+            </div>
+            <div className="text-zinc-400">
+              Azure Load Balancer Active &bull; Port 80 (HTTP)
+            </div>
           </div>
         </div>
       </footer>

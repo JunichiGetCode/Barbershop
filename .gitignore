@@ -27,19 +27,17 @@ yarn-error.log*
 .env*.local
 
 # Database
+*.sqlite
 *.sqlite-journal
+*.sqlite3
+*.db
+prisma/*.sqlite
+prisma/*.sqlite-journal
 
-# Vercel
-.vercel
-
-# TypeScript
+# Next.js & TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
 # Laravel Backup
-/laravel_backup/vendor/
-/laravel_backup/node_modules/
-/laravel_backup/storage/logs/
-/laravel_backup/storage/framework/cache/
-/laravel_backup/storage/framework/sessions/
-/laravel_backup/storage/framework/views/
+/laravel_backup/
+laravel_backup/
