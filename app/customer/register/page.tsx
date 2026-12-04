@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { useNotification } from '@/components/NotificationProvider';
 import LanguageToggle from '@/components/LanguageToggle';
 import {
   ArrowLeft,
@@ -14,7 +15,8 @@ import {
 
 export default function CustomerRegisterPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const { notifySuccess, notifyError } = useNotification();
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [noHp, setNoHp] = useState('');
@@ -42,15 +44,32 @@ export default function CustomerRegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Gagal melakukan pendaftaran.');
+        const msg =
+          data.error ||
+          (lang === 'id' ? 'Gagal melakukan pendaftaran.' : 'Registration failed.');
+        setError(msg);
+        notifyError(lang === 'id' ? 'Pendaftaran Gagal' : 'Registration Failed', msg);
         setLoading(false);
         return;
       }
 
+      const customerName = data.customer?.nama || nama;
+      notifySuccess(
+        lang === 'id' ? 'Akun Berhasil Dibuat' : 'Account Created',
+        lang === 'id'
+          ? `Selamat datang, ${customerName}! Akun Anda sudah aktif untuk booking online.`
+          : `Welcome, ${customerName}! Your account is ready for online booking.`
+      );
+
       router.push('/customer/booking');
       router.refresh();
     } catch {
-      setError('Terjadi kendala saat registrasi. Silakan coba kembali.');
+      const msg =
+        lang === 'id'
+          ? 'Terjadi kendala saat registrasi. Silakan coba kembali.'
+          : 'An error occurred during registration. Please try again.';
+      setError(msg);
+      notifyError(lang === 'id' ? 'Koneksi Bermasalah' : 'Connection Issue', msg);
       setLoading(false);
     }
   };

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useLanguage } from '@/lib/i18n';
+import { useNotification } from '@/components/NotificationProvider';
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -24,6 +25,7 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { lang } = useLanguage();
+  const { confirm, notifySuccess, notifyError } = useNotification();
   const [isOpen, setIsOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -71,14 +73,42 @@ export default function Sidebar() {
   ];
 
   const handleLogout = async () => {
-    if (!confirm(lang === 'id' ? 'Yakin ingin keluar dari sistem admin?' : 'Are you sure you want to log out?')) return;
+    const agreed = await confirm({
+      title: lang === 'id' ? 'Keluar dari Portal Admin?' : 'Sign Out of Admin Portal?',
+      description:
+        lang === 'id'
+          ? 'Sesi admin Anda akan diakhiri. Anda perlu login kembali untuk mengakses POS kasir dan pengelolaan barbershop.'
+          : 'Your admin session will be ended. You will need to sign in again to access POS and management tools.',
+      confirmLabel: lang === 'id' ? 'Ya, Keluar' : 'Yes, Sign Out',
+      cancelLabel: lang === 'id' ? 'Batal' : 'Cancel',
+      variant: 'danger',
+      icon: 'logout',
+    });
+    if (!agreed) return;
+
     try {
       setLoggingOut(true);
-      await fetch('/api/auth/logout', { method: 'POST' });
+      const res = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!res.ok) {
+        throw new Error('Logout failed');
+      }
+      setIsOpen(false);
+      notifySuccess(
+        lang === 'id' ? 'Berhasil Keluar' : 'Signed Out Successfully',
+        lang === 'id'
+          ? 'Sesi admin telah diakhiri dengan aman. Sampai jumpa kembali.'
+          : 'Your admin session has been safely closed.'
+      );
       router.push('/admin/login');
       router.refresh();
     } catch (err) {
       console.error('Logout error:', err);
+      notifyError(
+        lang === 'id' ? 'Gagal Keluar' : 'Sign Out Failed',
+        lang === 'id'
+          ? 'Terjadi kendala saat mengakhiri sesi. Silakan coba lagi.'
+          : 'Something went wrong while signing out. Please try again.'
+      );
     } finally {
       setLoggingOut(false);
     }

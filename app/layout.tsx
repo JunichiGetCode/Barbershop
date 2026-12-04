@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/lib/i18n';
+import { NotificationProvider } from '@/components/NotificationProvider';
 
 export const metadata: Metadata = {
   title: 'Gentlemen Barbershop — Potong Rambut & Reservasi Online',
@@ -24,7 +25,9 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="antialiased min-h-screen text-zinc-900 bg-white">
         <LanguageProvider>
-          {children}
+          <NotificationProvider>
+            {children}
+          </NotificationProvider>
         </LanguageProvider>
       </body>
     </html>

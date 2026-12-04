@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/i18n';
+import { useNotification } from '@/components/NotificationProvider';
 import LanguageToggle from '@/components/LanguageToggle';
 import { CalendarCheck, History, LogOut } from 'lucide-react';
 
@@ -23,18 +24,47 @@ export default function CustomerHeader({ customer, bookingCount }: CustomerHeade
   const pathname = usePathname();
   const router = useRouter();
   const { t, lang } = useLanguage();
+  const { confirm, notifySuccess, notifyError } = useNotification();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isBooking = pathname === '/customer/booking';
   const isHistory = pathname === '/customer/riwayat';
 
   const handleLogout = async () => {
+    const agreed = await confirm({
+      title: lang === 'id' ? 'Keluar dari Akun Anda?' : 'Sign Out of Your Account?',
+      description:
+        lang === 'id'
+          ? 'Anda dapat masuk kembali kapan saja untuk memantau riwayat reservasi atau membuat jadwal cukur baru.'
+          : 'You can sign back in anytime to view your booking history or schedule a new appointment.',
+      confirmLabel: lang === 'id' ? 'Ya, Keluar' : 'Yes, Sign Out',
+      cancelLabel: lang === 'id' ? 'Batal' : 'Cancel',
+      variant: 'danger',
+      icon: 'logout',
+    });
+    if (!agreed) return;
+
     setLoggingOut(true);
     try {
-      await fetch('/api/customer/auth/logout', { method: 'POST' });
+      const res = await fetch('/api/customer/auth/logout', { method: 'POST' });
+      if (!res.ok) {
+        throw new Error('Logout failed');
+      }
+      notifySuccess(
+        lang === 'id' ? 'Berhasil Keluar' : 'Signed Out Successfully',
+        lang === 'id'
+          ? 'Anda telah keluar dari akun Gentlemen Barbershop. Terima kasih!'
+          : 'You have been signed out of Gentlemen Barbershop.'
+      );
       router.push('/customer/login');
       router.refresh();
     } catch {
+      notifyError(
+        lang === 'id' ? 'Gagal Keluar' : 'Sign Out Failed',
+        lang === 'id'
+          ? 'Terjadi kendala saat keluar akun. Silakan coba lagi.'
+          : 'Unable to sign out right now. Please try again.'
+      );
       setLoggingOut(false);
     }
   };

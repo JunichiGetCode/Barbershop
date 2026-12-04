@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { useNotification } from '@/components/NotificationProvider';
 import LanguageToggle from '@/components/LanguageToggle';
 import {
   ArrowLeft,
@@ -14,7 +15,8 @@ import {
 
 export default function CustomerLoginPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const { notifySuccess, notifyError } = useNotification();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -32,15 +34,32 @@ export default function CustomerLoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Email atau password salah!');
+        const msg =
+          data.error ||
+          (lang === 'id' ? 'Email atau password salah!' : 'Invalid email or password!');
+        setError(msg);
+        notifyError(lang === 'id' ? 'Login Gagal' : 'Sign In Failed', msg);
         setLoading(false);
         return;
       }
 
+      const customerName = data.customer?.nama || (lang === 'id' ? 'Pelanggan' : 'Customer');
+      notifySuccess(
+        lang === 'id' ? 'Login Berhasil' : 'Signed In Successfully',
+        lang === 'id'
+          ? `Selamat datang kembali, ${customerName}! Silakan pilih jadwal cukur Anda.`
+          : `Welcome back, ${customerName}! Ready to book your next haircut.`
+      );
+
       router.push('/customer/booking');
       router.refresh();
     } catch {
-      setError('Terjadi kendala saat login. Silakan coba kembali.');
+      const msg =
+        lang === 'id'
+          ? 'Terjadi kendala saat login. Silakan coba kembali.'
+          : 'An error occurred during sign in. Please try again.';
+      setError(msg);
+      notifyError(lang === 'id' ? 'Koneksi Bermasalah' : 'Connection Issue', msg);
       setLoading(false);
     }
   };

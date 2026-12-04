@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { useNotification } from '@/components/NotificationProvider';
 import LanguageToggle from '@/components/LanguageToggle';
 import {
   ArrowLeft,
@@ -15,6 +16,7 @@ import {
 export default function AdminLoginPage() {
   const router = useRouter();
   const { lang } = useLanguage();
+  const { notifySuccess, notifyError } = useNotification();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -32,15 +34,32 @@ export default function AdminLoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || (lang === 'id' ? 'Email atau kata sandi salah!' : 'Invalid email or password!'));
+        const msg =
+          data.error ||
+          (lang === 'id' ? 'Email atau kata sandi salah!' : 'Invalid email or password!');
+        setError(msg);
+        notifyError(lang === 'id' ? 'Login Admin Gagal' : 'Admin Sign In Failed', msg);
         setLoading(false);
         return;
       }
 
+      const displayName = data.user?.name || 'Admin';
+      notifySuccess(
+        lang === 'id' ? 'Login Admin Berhasil' : 'Welcome Back, Admin',
+        lang === 'id'
+          ? `Selamat datang kembali, ${displayName}. Mengarahkan ke Dashboard POS...`
+          : `Signed in as ${displayName}. Redirecting to POS Dashboard...`
+      );
+
       router.push('/admin/dashboard');
       router.refresh();
     } catch {
-      setError(lang === 'id' ? 'Terjadi kendala saat login. Silakan coba kembali.' : 'An error occurred during login. Please try again.');
+      const msg =
+        lang === 'id'
+          ? 'Terjadi kendala saat login. Silakan coba kembali.'
+          : 'An error occurred during login. Please try again.';
+      setError(msg);
+      notifyError(lang === 'id' ? 'Koneksi Bermasalah' : 'Connection Issue', msg);
       setLoading(false);
     }
   };
