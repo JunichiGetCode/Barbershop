@@ -68,6 +68,42 @@ export default function CustomerBookingPage() {
   const [jam, setJam] = useState('');
   const [catatan, setCatatan] = useState('');
   const [formError, setFormError] = useState('');
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [checkingSlots, setCheckingSlots] = useState(false);
+
+  // Cek slot jam yang sudah dipesan tiap kali kapster atau tanggal berubah
+  useEffect(() => {
+    if (!selectedBarberId || !tanggal) {
+      setBookedSlots([]);
+      return;
+    }
+
+    let cancelled = false;
+    async function fetchSlots() {
+      setCheckingSlots(true);
+      try {
+        const res = await fetch(
+          `/api/customer/options?barberId=${selectedBarberId}&tanggal=${encodeURIComponent(tanggal)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data.bookedSlots)) {
+          setBookedSlots(data.bookedSlots);
+          setJam((prevJam) => (data.bookedSlots.includes(prevJam) ? '' : prevJam));
+        }
+      } catch {
+        // ignore network error
+      } finally {
+        if (!cancelled) setCheckingSlots(false);
+      }
+    }
+
+    fetchSlots();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBarberId, tanggal]);
 
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -314,24 +350,41 @@ export default function CustomerBookingPage() {
               </div>
 
               <div className="lg:col-span-7">
-                <label className="block text-zinc-900 font-bold mb-3 text-base">
-                  {t('booking.step4')}
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <label className="block text-zinc-900 font-bold text-base">
+                    {t('booking.step4')}
+                  </label>
+                  {checkingSlots && (
+                    <span className="text-xs text-zinc-400 font-medium inline-flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      {lang === 'id' ? 'Cek slot...' : 'Checking...'}
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                   {TIME_SLOTS.map((slot) => {
-                    const isSelected = jam === slot;
+                    const isBooked = bookedSlots.includes(slot);
+                    const isSelected = jam === slot && !isBooked;
                     return (
                       <button
                         type="button"
                         key={slot}
+                        disabled={isBooked}
                         onClick={() => setJam(slot)}
                         className={`py-2.5 px-1 text-center rounded-xl border text-xs sm:text-sm font-mono font-bold transition-all ${
-                          isSelected
+                          isBooked
+                            ? 'border-zinc-200 bg-zinc-100 text-zinc-400 cursor-not-allowed line-through'
+                            : isSelected
                             ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm ring-2 ring-zinc-950'
                             : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800'
                         }`}
                       >
-                        {slot}
+                        <span className="block">{slot}</span>
+                        {isBooked && (
+                          <span className="block text-[10px] font-sans font-semibold no-underline text-zinc-400 mt-0.5">
+                            {lang === 'id' ? 'Penuh' : 'Full'}
+                          </span>
+                        )}
                       </button>
                     );
                   })}

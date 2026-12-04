@@ -129,11 +129,12 @@ export default function BarberPage() {
 
     try {
       const res = await fetch(`/api/barber/${id}`, { method: 'DELETE' });
+      const result = await res.json().catch(() => ({}));
       if (res.ok) {
         showAlert('success', 'Kapster berhasil dihapus');
         fetchData();
       } else {
-        showAlert('error', 'Gagal menghapus data kapster');
+        showAlert('error', result.error || 'Gagal menghapus data kapster');
       }
     } catch {
       showAlert('error', 'Terjadi kesalahan sistem');

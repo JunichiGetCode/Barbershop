@@ -572,40 +572,57 @@ export default function TransaksiPage() {
           </div>
 
           {/* Cart Items */}
-          <div className="border border-zinc-200 rounded-xl divide-y divide-zinc-100 max-h-56 overflow-y-auto">
-            {cart.length === 0 ? (
-              <div className="py-10 text-center text-xs sm:text-sm text-zinc-400">
-                Belum ada item dipilih. Klik layanan atau produk di sebelah kiri.
+          <div>
+            {cart.length > 0 && (
+              <div className="flex items-center justify-between mb-1.5 text-xs">
+                <span className="font-semibold text-zinc-500">{cart.length} jenis item dipilih</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCart([]);
+                    setUangBayar('');
+                  }}
+                  className="text-red-600 hover:underline font-semibold"
+                >
+                  Kosongkan Keranjang
+                </button>
               </div>
-            ) : (
-              cart.map((item) => (
-                <div key={item.key} className="p-3 flex items-center justify-between gap-2 text-sm">
-                  <div className="min-w-0">
-                    <div className="font-bold text-zinc-950 truncate">{item.nama}</div>
-                    <div className="text-xs font-mono text-zinc-500">
-                      {formatRupiah(item.harga)} x {item.qty}
+            )}
+            <div className="border border-zinc-200 rounded-xl divide-y divide-zinc-100 max-h-56 overflow-y-auto">
+              {cart.length === 0 ? (
+                <div className="py-10 text-center text-xs sm:text-sm text-zinc-400">
+                  Belum ada item dipilih. Klik layanan atau produk di sebelah kiri.
+                </div>
+              ) : (
+                cart.map((item) => (
+                  <div key={item.key} className="p-3 flex items-center justify-between gap-2 text-sm">
+                    <div className="min-w-0">
+                      <div className="font-bold text-zinc-950 truncate">{item.nama}</div>
+                      <div className="text-xs font-mono text-zinc-500">
+                        {formatRupiah(item.harga)} x {item.qty}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => updateCartQty(item.key, -1)}
+                        className="w-7 h-7 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-6 text-center font-mono font-bold text-xs">{item.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateCartQty(item.key, 1)}
+                        className="w-7 h-7 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => updateCartQty(item.key, -1)}
-                      className="w-7 h-7 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="w-6 text-center font-mono font-bold text-xs">{item.qty}</span>
-                    <button
-                      type="button"
-                      onClick={() => updateCartQty(item.key, 1)}
-                      className="w-7 h-7 rounded-lg border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
 
           {/* Payment Method */}
@@ -678,9 +695,17 @@ export default function TransaksiPage() {
             </div>
             {metodePembayaran === 'Tunai' && totalTagihan > 0 && (
               <div className="flex items-center justify-between pt-2 border-t border-zinc-200/80 text-xs sm:text-sm">
-                <span className="text-zinc-600 font-medium">Kembalian</span>
-                <span className="font-mono font-bold text-emerald-700">
-                  {formatRupiah(kembalian)}
+                <span className="text-zinc-600 font-medium">
+                  {nominalBayar < totalTagihan ? 'Kurang Bayar' : 'Kembalian'}
+                </span>
+                <span
+                  className={`font-mono font-bold ${
+                    nominalBayar < totalTagihan ? 'text-red-600' : 'text-emerald-700'
+                  }`}
+                >
+                  {nominalBayar < totalTagihan
+                    ? formatRupiah(totalTagihan - nominalBayar)
+                    : formatRupiah(kembalian)}
                 </span>
               </div>
             )}
@@ -688,7 +713,11 @@ export default function TransaksiPage() {
 
           <button
             type="submit"
-            disabled={submitting || cart.length === 0}
+            disabled={
+              submitting ||
+              cart.length === 0 ||
+              (metodePembayaran === 'Tunai' && nominalBayar < totalTagihan)
+            }
             className="w-full py-3.5 px-5 bg-zinc-950 hover:bg-zinc-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm text-sm sm:text-base"
           >
             {submitting ? (

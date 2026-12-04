@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSessionUser } from '@/lib/auth';
+import {
+  ACTIVE_BOOKING_STATUSES,
+  VALID_BOOKING_STATUSES,
+  isValidDateStr,
+  isValidTimeSlot,
+  parsePositiveIntId,
+} from '@/lib/security';
 
 export async function PATCH(
   request: Request,
@@ -13,56 +20,126 @@ export async function PATCH(
 
   try {
     const { id } = await params;
-    const bookingId = parseInt(id, 10);
+    const bookingId = parsePositiveIntId(id);
+    if (!bookingId) {
+      return NextResponse.json({ error: 'ID booking tidak valid' }, { status: 400 });
+    }
+
+    const existing = await prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Data booking tidak ditemukan' }, { status: 404 });
+    }
+
     const body = await request.json();
     const { status, tanggal, jam, layananId, barberId, catatan, recordToPos } = body;
 
-    const validStatuses = ['Menunggu Konfirmasi', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'];
-    if (status && !validStatuses.includes(status)) {
+    if (status && !(VALID_BOOKING_STATUSES as readonly string[]).includes(status)) {
       return NextResponse.json(
-        { error: `Status tidak valid. Pilihan: ${validStatuses.join(', ')}` },
+        { error: `Status tidak valid. Pilihan: ${VALID_BOOKING_STATUSES.join(', ')}` },
         { status: 400 }
       );
     }
 
-    const updateData: Record<string, unknown> = {};
-    if (status) updateData.status = status;
-    if (tanggal) updateData.tanggal = String(tanggal);
-    if (jam) updateData.jam = String(jam);
-    if (layananId) updateData.layananId = Number(layananId);
-    if (barberId) updateData.barberId = Number(barberId);
-    if (catatan !== undefined) updateData.catatan = catatan ? String(catatan).trim() : null;
+    const nextTanggal = typeof tanggal === 'string' ? tanggal.trim() : existing.tanggal;
+    const nextJam = typeof jam === 'string' ? jam.trim() : existing.jam;
+    const nextLayananId =
+      layananId !== undefined ? parsePositiveIntId(layananId) : existing.layananId;
+    const nextBarberId =
+      barberId !== undefined ? parsePositiveIntId(barberId) : existing.barberId;
+    const nextStatus = status || existing.status;
 
-    const updated = await prisma.booking.update({
-      where: { id: bookingId },
-      data: updateData,
-      include: {
-        customer: true,
-        layanan: true,
-        barber: true,
-      },
-    });
+    if (!nextLayananId || !nextBarberId) {
+      return NextResponse.json({ error: 'Layanan atau kapster tidak valid' }, { status: 400 });
+    }
+    if (!isValidDateStr(nextTanggal)) {
+      return NextResponse.json({ error: 'Format tanggal tidak valid' }, { status: 400 });
+    }
+    if (!isValidTimeSlot(nextJam)) {
+      return NextResponse.json({ error: 'Slot jam tidak valid' }, { status: 400 });
+    }
 
-    // Optional: automatically create a POS receipt when admin finishes a booking & chooses recordToPos
-    if (recordToPos && updated.status === 'Selesai') {
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      await prisma.transaksi.create({
+    const updated = await prisma.$transaction(async (tx) => {
+      // Cegah jadwal bentrok jika booking tetap/menjadi aktif
+      if ((ACTIVE_BOOKING_STATUSES as readonly string[]).includes(nextStatus)) {
+        const conflict = await tx.booking.findFirst({
+          where: {
+            id: { not: bookingId },
+            barberId: nextBarberId,
+            tanggal: nextTanggal,
+            jam: nextJam,
+            status: { in: [...ACTIVE_BOOKING_STATUSES] },
+          },
+          select: { id: true, kode_booking: true },
+        });
+        if (conflict) {
+          throw new Error(`SLOT_CONFLICT:${conflict.kode_booking}`);
+        }
+      }
+
+      const result = await tx.booking.update({
+        where: { id: bookingId },
         data: {
-          kode_transaksi: `TRX-${dateStr}-${rand}`,
-          nama_pelanggan: updated.customer.nama,
-          barber_nama: updated.barber.nama,
-          rincian_item: `${updated.layanan.nama} (Booking ${updated.kode_booking})`,
-          metode_pembayaran: 'Tunai',
-          uang_bayar: updated.layanan.harga,
-          kembalian: 0,
-          total_bayar: updated.layanan.harga,
+          status: nextStatus,
+          tanggal: nextTanggal,
+          jam: nextJam,
+          layananId: nextLayananId,
+          barberId: nextBarberId,
+          catatan:
+            catatan !== undefined
+              ? typeof catatan === 'string' && catatan.trim()
+                ? catatan.trim().slice(0, 300)
+                : null
+              : existing.catatan,
+        },
+        include: {
+          customer: {
+            select: { id: true, nama: true, email: true, no_hp: true },
+          },
+          layanan: true,
+          barber: true,
         },
       });
-    }
+
+      // Catat otomatis ke POS hanya saat transisi ke Selesai dan belum pernah tercatat sebelumnya
+      if (recordToPos && result.status === 'Selesai' && existing.status !== 'Selesai') {
+        const bookingTag = `(Booking ${result.kode_booking})`;
+        const alreadyRecorded = await tx.transaksi.findFirst({
+          where: { rincian_item: { contains: bookingTag } },
+          select: { id: true },
+        });
+
+        if (!alreadyRecorded) {
+          const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+          const rand = Math.floor(1000 + Math.random() * 9000);
+          await tx.transaksi.create({
+            data: {
+              kode_transaksi: `TRX-${dateStr}-${rand}`,
+              nama_pelanggan: result.customer.nama,
+              barber_nama: result.barber.nama,
+              rincian_item: `${result.layanan.nama} ${bookingTag}`,
+              metode_pembayaran: 'Tunai',
+              uang_bayar: result.layanan.harga,
+              kembalian: 0,
+              total_bayar: result.layanan.harga,
+            },
+          });
+        }
+      }
+
+      return result;
+    });
 
     return NextResponse.json(updated);
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('SLOT_CONFLICT:')) {
+      const code = error.message.split(':')[1];
+      return NextResponse.json(
+        { error: `Slot tersebut sudah digunakan oleh booking ${code}` },
+        { status: 409 }
+      );
+    }
     console.error('Update booking error:', error);
     return NextResponse.json({ error: 'Gagal memperbarui data booking' }, { status: 500 });
   }
@@ -79,7 +156,18 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const bookingId = parseInt(id, 10);
+    const bookingId = parsePositiveIntId(id);
+    if (!bookingId) {
+      return NextResponse.json({ error: 'ID booking tidak valid' }, { status: 400 });
+    }
+
+    const existing = await prisma.booking.findUnique({
+      where: { id: bookingId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Booking tidak ditemukan' }, { status: 404 });
+    }
 
     await prisma.booking.delete({
       where: { id: bookingId },

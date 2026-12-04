@@ -8,7 +8,7 @@ export interface TokenPayload {
   id: number;
   email: string;
   name: string;
-  role?: 'admin' | 'customer';
+  role: 'admin' | 'customer';
 }
 
 export async function signToken(payload: TokenPayload): Promise<string> {
@@ -24,7 +24,20 @@ export async function verifyToken(token: string): Promise<TokenPayload | null> {
     const { payload } = await jwtVerify(token, key, {
       algorithms: ['HS256'],
     });
-    return payload as unknown as TokenPayload;
+    if (
+      typeof payload.id !== 'number' ||
+      typeof payload.email !== 'string' ||
+      typeof payload.name !== 'string' ||
+      (payload.role !== 'admin' && payload.role !== 'customer')
+    ) {
+      return null;
+    }
+    return {
+      id: payload.id,
+      email: payload.email,
+      name: payload.name,
+      role: payload.role,
+    };
   } catch {
     return null;
   }
@@ -35,7 +48,7 @@ export async function getSessionUser(): Promise<TokenPayload | null> {
   const token = cookieStore.get('auth_token')?.value;
   if (!token) return null;
   const verified = await verifyToken(token);
-  if (!verified || verified.role === 'customer') return null;
+  if (!verified || verified.role !== 'admin') return null;
   return verified;
 }
 

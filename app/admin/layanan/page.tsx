@@ -137,11 +137,12 @@ export default function LayananPage() {
 
     try {
       const res = await fetch(`/api/layanan/${id}`, { method: 'DELETE' });
+      const result = await res.json().catch(() => ({}));
       if (res.ok) {
         showAlert('success', 'Layanan berhasil dihapus');
         fetchData();
       } else {
-        showAlert('error', 'Gagal menghapus data layanan');
+        showAlert('error', result.error || 'Gagal menghapus data layanan');
       }
     } catch {
       showAlert('error', 'Terjadi kesalahan sistem');

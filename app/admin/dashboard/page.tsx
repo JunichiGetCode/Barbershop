@@ -1,10 +1,13 @@
 import React from 'react';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/auth';
 import Link from 'next/link';
 import {
   ArrowRight,
   TrendingUp,
   CalendarCheck,
+  Wallet,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -28,14 +31,21 @@ function formatDate(date: Date) {
 }
 
 export default async function DashboardPage() {
+  const admin = await getSessionUser();
+  if (!admin) {
+    redirect('/admin/login');
+  }
+
   const [
     totalPelanggan,
     totalBarber,
     totalLayanan,
     totalProduk,
+    produkMenipis,
     totalTransaksi,
     totalBooking,
     bookingMenunggu,
+    omzetAgg,
     transaksiTerbaru,
     bookingTerbaru,
   ] = await Promise.all([
@@ -43,9 +53,11 @@ export default async function DashboardPage() {
     prisma.barber.count(),
     prisma.layanan.count(),
     prisma.produk.count(),
+    prisma.produk.count({ where: { stok: { lte: 5 } } }),
     prisma.transaksi.count(),
     prisma.booking.count(),
     prisma.booking.count({ where: { status: 'Menunggu Konfirmasi' } }),
+    prisma.transaksi.aggregate({ _sum: { total_bayar: true } }),
     prisma.transaksi.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
@@ -61,6 +73,8 @@ export default async function DashboardPage() {
     }),
   ]);
 
+  const totalPendapatan = omzetAgg._sum.total_bayar || 0;
+
   const cards = [
     {
       title: 'Jadwal Booking',
@@ -72,7 +86,13 @@ export default async function DashboardPage() {
     { title: 'Data Pelanggan', count: totalPelanggan, unit: 'Kontak', href: '/admin/pelanggan' },
     { title: 'Kapster Barber', count: totalBarber, unit: 'Personel', href: '/admin/barber' },
     { title: 'Katalog Layanan', count: totalLayanan, unit: 'Paket', href: '/admin/layanan' },
-    { title: 'Produk Ritel', count: totalProduk, unit: 'Item', href: '/admin/produk' },
+    {
+      title: 'Produk Ritel',
+      count: totalProduk,
+      unit: produkMenipis > 0 ? `${produkMenipis} Stok Tipis` : 'Item',
+      href: '/admin/produk',
+      highlight: produkMenipis > 0,
+    },
     { title: 'Total Transaksi', count: totalTransaksi, unit: 'Struk', href: '/admin/transaksi' },
   ];
 
@@ -105,6 +125,30 @@ export default async function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Total Revenue Banner */}
+      <Link
+        href="/admin/laporan"
+        className="p-6 sm:p-7 rounded-2xl border border-zinc-200 bg-white hover:border-zinc-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-xs sm:text-sm font-semibold text-zinc-500">
+              Total Pendapatan Kasir Terhimpun
+            </p>
+            <p className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 mt-0.5 tracking-tight">
+              {formatRupiah(totalPendapatan)}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-zinc-700">
+          <span>Lihat Laporan Omzet</span>
+          <ArrowRight className="w-4 h-4 text-zinc-400" />
+        </span>
+      </Link>
 
       {/* Modern Minimalist Stat Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

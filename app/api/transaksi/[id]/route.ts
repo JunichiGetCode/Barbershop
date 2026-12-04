@@ -1,13 +1,32 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/auth';
+import { ALLOWED_PAYMENT_METHODS, parsePositiveIntId } from '@/lib/security';
 
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const admin = await getSessionUser();
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
-    const transaksiId = parseInt(id, 10);
+    const transaksiId = parsePositiveIntId(id);
+    if (!transaksiId) {
+      return NextResponse.json({ error: 'ID transaksi tidak valid' }, { status: 400 });
+    }
+
+    const existing = await prisma.transaksi.findUnique({
+      where: { id: transaksiId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Data transaksi tidak ditemukan' }, { status: 404 });
+    }
+
     const body = await request.json();
     const {
       nama_pelanggan,
@@ -23,8 +42,17 @@ export async function PUT(
       return NextResponse.json({ error: 'Total bayar harus berupa angka valid' }, { status: 400 });
     }
 
+    const metode =
+      typeof metode_pembayaran === 'string' ? metode_pembayaran.trim() : 'Tunai';
+    if (!(ALLOWED_PAYMENT_METHODS as readonly string[]).includes(metode)) {
+      return NextResponse.json(
+        { error: `Metode pembayaran tidak valid. Pilih: ${ALLOWED_PAYMENT_METHODS.join(', ')}` },
+        { status: 400 }
+      );
+    }
+
     const bayarNum =
-      uang_bayar !== undefined && uang_bayar !== ''
+      metode === 'Tunai' && uang_bayar !== undefined && uang_bayar !== ''
         ? parseInt(String(uang_bayar), 10)
         : totalNum;
 
@@ -38,10 +66,19 @@ export async function PUT(
     const updated = await prisma.transaksi.update({
       where: { id: transaksiId },
       data: {
-        nama_pelanggan: nama_pelanggan ? String(nama_pelanggan).trim() : 'Pelanggan Umum',
-        barber_nama: barber_nama ? String(barber_nama).trim() : null,
-        rincian_item: rincian_item ? String(rincian_item).trim() : '-',
-        metode_pembayaran: metode_pembayaran ? String(metode_pembayaran).trim() : 'Tunai',
+        nama_pelanggan:
+          typeof nama_pelanggan === 'string' && nama_pelanggan.trim()
+            ? nama_pelanggan.trim().slice(0, 100)
+            : 'Pelanggan Umum',
+        barber_nama:
+          typeof barber_nama === 'string' && barber_nama.trim()
+            ? barber_nama.trim().slice(0, 100)
+            : null,
+        rincian_item:
+          typeof rincian_item === 'string' && rincian_item.trim()
+            ? rincian_item.trim().slice(0, 500)
+            : '-',
+        metode_pembayaran: metode,
         uang_bayar: bayarNum,
         kembalian: bayarNum - totalNum,
         total_bayar: totalNum,
@@ -58,9 +95,25 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const admin = await getSessionUser();
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
-    const transaksiId = parseInt(id, 10);
+    const transaksiId = parsePositiveIntId(id);
+    if (!transaksiId) {
+      return NextResponse.json({ error: 'ID transaksi tidak valid' }, { status: 400 });
+    }
+
+    const existing = await prisma.transaksi.findUnique({
+      where: { id: transaksiId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Transaksi tidak ditemukan' }, { status: 404 });
+    }
 
     await prisma.transaksi.delete({
       where: { id: transaksiId },

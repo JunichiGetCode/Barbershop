@@ -103,6 +103,36 @@ function RiwayatContent() {
   const [editJam, setEditJam] = useState('');
   const [editCatatan, setEditCatatan] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [editBookedSlots, setEditBookedSlots] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!editItem || !editBarberId || !editTanggal) {
+      setEditBookedSlots([]);
+      return;
+    }
+
+    let cancelled = false;
+    async function fetchEditSlots() {
+      try {
+        const res = await fetch(
+          `/api/customer/options?barberId=${editBarberId}&tanggal=${encodeURIComponent(editTanggal)}&excludeBookingId=${editItem!.id}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data.bookedSlots)) {
+          setEditBookedSlots(data.bookedSlots);
+        }
+      } catch {
+        // ignore network error
+      }
+    }
+
+    fetchEditSlots();
+    return () => {
+      cancelled = true;
+    };
+  }, [editItem, editBarberId, editTanggal]);
 
   const loadBookings = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -668,11 +698,14 @@ function RiwayatContent() {
                     onChange={(e) => setEditJam(e.target.value)}
                     className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl bg-white font-mono focus:outline-none focus:border-zinc-950"
                   >
-                    {TIME_SLOTS.map((s) => (
-                      <option key={s} value={s}>
-                        {s} WIB
-                      </option>
-                    ))}
+                    {TIME_SLOTS.map((s) => {
+                      const isBooked = editBookedSlots.includes(s);
+                      return (
+                        <option key={s} value={s} disabled={isBooked}>
+                          {s} WIB{isBooked ? (lang === 'id' ? ' (Penuh)' : ' (Full)') : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               </div>
