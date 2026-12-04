@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
+import { BARBERSHOP_WA_DISPLAY, buildBarbershopContactUrl } from '@/lib/whatsapp';
 import {
   ArrowRight,
   CalendarCheck,
@@ -11,6 +12,7 @@ import {
   History,
   LogIn,
   Menu,
+  MessageCircle,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -536,6 +538,30 @@ export default function LandingContent({
               </p>
             </div>
           </div>
+          {/* Direct WhatsApp Assistance Card */}
+          <div className="mt-10 p-6 sm:p-8 rounded-2xl border border-zinc-200 bg-zinc-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div>
+              <h3 className="text-lg sm:text-xl font-bold text-zinc-950">
+                {lang === 'id'
+                  ? 'Butuh Bantuan atau Konsultasi Jadwal?'
+                  : 'Need Help or Schedule Assistance?'}
+              </h3>
+              <p className="text-sm text-zinc-600 mt-1">
+                {lang === 'id'
+                  ? `Hubungi kasir Gentlemen Barbershop langsung via WhatsApp di ${BARBERSHOP_WA_DISPLAY}.`
+                  : `Chat directly with Gentlemen Barbershop via WhatsApp at ${BARBERSHOP_WA_DISPLAY}.`}
+              </p>
+            </div>
+            <a
+              href={buildBarbershopContactUrl(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors shadow-xs shrink-0 whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>{lang === 'id' ? 'Chat WhatsApp' : 'Chat on WhatsApp'}</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -549,6 +575,15 @@ export default function LandingContent({
                 &copy; {new Date().getFullYear()} Gentlemen Barbershop.{' '}
                 {lang === 'id' ? 'Seluruh Hak Cipta Dilindungi.' : 'All Rights Reserved.'}
               </p>
+              <a
+                href={buildBarbershopContactUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 mt-2"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp: {BARBERSHOP_WA_DISPLAY}</span>
+              </a>
             </div>
             <div className="flex items-center gap-5 font-semibold flex-wrap justify-center sm:justify-end">
               <a href="#layanan" className="hover:text-zinc-950 transition-colors whitespace-nowrap">

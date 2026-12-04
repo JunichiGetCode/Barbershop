@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { buildAdminBookingWaMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 import {
   Search,
   CheckCircle,
@@ -356,9 +357,10 @@ export default function AdminBookingPage() {
                     badgeClass = 'bg-red-50 text-red-800 border-red-300 font-bold';
                   }
 
-                  const cleanPhone = item.customer.no_hp.startsWith('0')
-                    ? '62' + item.customer.no_hp.slice(1)
-                    : item.customer.no_hp;
+                  const waUrl = buildWhatsAppUrl(
+                    item.customer.no_hp,
+                    buildAdminBookingWaMessage(item)
+                  );
 
                   const isUpdating = updatingId === item.id;
 
@@ -373,9 +375,10 @@ export default function AdminBookingPage() {
                         </div>
                         <div className="flex items-center gap-2 mt-1">
                           <a
-                            href={`https://wa.me/${cleanPhone}?text=Halo%20${encodeURIComponent(item.customer.nama)},%20terkait%20booking%20barbershop%20Anda%20(${item.kode_booking})`}
+                            href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            title="Kirim pesan detail booking via WhatsApp"
                             className="inline-flex items-center gap-1.5 text-xs text-emerald-700 hover:text-emerald-800 font-semibold"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />

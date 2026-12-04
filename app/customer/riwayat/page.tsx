@@ -6,6 +6,12 @@ import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
 import CustomerHeader, { CustomerHeaderInfo } from '@/components/CustomerHeader';
 import {
+  BARBERSHOP_WA_NUMBER,
+  buildBarbershopContactUrl,
+  buildCustomerBookingWaMessage,
+  buildWhatsAppUrl,
+} from '@/lib/whatsapp';
+import {
   Calendar,
   CalendarPlus,
   CheckCircle2,
@@ -15,6 +21,7 @@ import {
   Trash2,
   RefreshCw,
   Clock,
+  MessageCircle,
   X,
 } from 'lucide-react';
 
@@ -349,7 +356,17 @@ function RiwayatContent() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap">
+            <a
+              href={buildBarbershopContactUrl(lang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-emerald-800 text-sm font-semibold transition-all shadow-xs"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-600" />
+              <span>{lang === 'id' ? 'Chat WA Barbershop' : 'WhatsApp Us'}</span>
+            </a>
+
             <button
               type="button"
               onClick={() => loadBookings(true)}
@@ -575,11 +592,27 @@ function RiwayatContent() {
                     </div>
                   </div>
 
-                  {/* CRUD Actions */}
-                  {(booking.status === 'Menunggu Konfirmasi' ||
-                    booking.status === 'Dibatalkan' ||
-                    booking.status === 'Selesai') && (
-                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
+                  {/* CRUD & WhatsApp Actions */}
+                  <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
+                    {(booking.status === 'Menunggu Konfirmasi' ||
+                      booking.status === 'Dikonfirmasi') ? (
+                      <a
+                        href={buildWhatsAppUrl(
+                          BARBERSHOP_WA_NUMBER,
+                          buildCustomerBookingWaMessage(booking, lang)
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{lang === 'id' ? 'Konfirmasi via WA' : 'Confirm via WA'}</span>
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+
+                    <div className="flex items-center gap-2">
                       {booking.status === 'Menunggu Konfirmasi' && (
                         <>
                           <button
@@ -613,7 +646,7 @@ function RiwayatContent() {
                         </button>
                       )}
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

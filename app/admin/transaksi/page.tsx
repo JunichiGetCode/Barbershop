@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { buildPosReceiptWaMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 import {
   Receipt,
   Plus,
@@ -16,6 +17,7 @@ import {
   Package,
   Printer,
   Pencil,
+  MessageCircle,
   X,
 } from 'lucide-react';
 
@@ -125,6 +127,15 @@ export default function TransaksiPage() {
 
   // Receipt Print Modal
   const [receiptItem, setReceiptItem] = useState<Transaksi | null>(null);
+  const [receiptWaPhone, setReceiptWaPhone] = useState('');
+
+  const openReceiptModal = (trx: Transaksi) => {
+    setReceiptItem(trx);
+    const matched = pelanggans.find(
+      (p) => p.nama.toLowerCase().trim() === (trx.nama_pelanggan || '').toLowerCase().trim()
+    );
+    setReceiptWaPhone(matched?.no_hp || '');
+  };
 
   // Notifications
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -268,7 +279,7 @@ export default function TransaksiPage() {
         setNamaPelanggan('Pelanggan Umum');
         setKodeTransaksi(generateTrxCode());
         showAlert('success', `Transaksi ${result.kode_transaksi} berhasil diproses!`);
-        setReceiptItem(result);
+        openReceiptModal(result);
         fetchAll();
       } else {
         showAlert('error', result.error || 'Gagal menyimpan transaksi');
@@ -812,7 +823,7 @@ export default function TransaksiPage() {
                     <td className="py-4 px-5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5 justify-end">
                         <button
-                          onClick={() => setReceiptItem(item)}
+                          onClick={() => openReceiptModal(item)}
                           title="Lihat / Cetak Struk"
                           className="px-2.5 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-xs font-bold inline-flex items-center gap-1"
                         >
@@ -999,6 +1010,45 @@ export default function TransaksiPage() {
               <div className="flex justify-between text-zinc-600">
                 <span>Kembalian:</span>
                 <span>{formatRupiah(receiptItem.kembalian || 0)}</span>
+              </div>
+            </div>
+
+            {/* Kirim Struk ke WhatsApp */}
+            <div className="pt-4 border-t border-zinc-100 mb-4 space-y-2 no-print">
+              <label className="block text-xs font-semibold text-zinc-600">
+                Kirim Struk Digital via WhatsApp
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="tel"
+                  value={receiptWaPhone}
+                  onChange={(e) => setReceiptWaPhone(e.target.value)}
+                  placeholder="No. WA (contoh: 0812xxxx)"
+                  className="flex-1 min-w-0 px-3 py-2 text-xs font-mono border border-zinc-300 rounded-xl focus:outline-none focus:border-zinc-950"
+                />
+                <a
+                  href={
+                    receiptWaPhone.trim()
+                      ? buildWhatsAppUrl(receiptWaPhone, buildPosReceiptWaMessage(receiptItem))
+                      : '#'
+                  }
+                  target={receiptWaPhone.trim() ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (!receiptWaPhone.trim()) {
+                      e.preventDefault();
+                      showAlert('error', 'Masukkan nomor WhatsApp pelanggan terlebih dahulu');
+                    }
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
+                    receiptWaPhone.trim()
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
+                  }`}
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Kirim WA</span>
+                </a>
               </div>
             </div>
 

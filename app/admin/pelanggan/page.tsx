@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import {
   Users,
   Plus,
@@ -265,9 +266,10 @@ export default function PelangganPage() {
                 </tr>
               ) : (
                 filteredData.map((item, idx) => {
-                  const cleanPhone = item.no_hp.startsWith('0')
-                    ? '62' + item.no_hp.slice(1)
-                    : item.no_hp;
+                  const waUrl = buildWhatsAppUrl(
+                    item.no_hp,
+                    `Halo Kak ${item.nama}, ini dari Gentlemen Barbershop.`
+                  );
 
                   return (
                     <tr key={item.id} className="hover:bg-zinc-50/60 transition-colors">
@@ -275,7 +277,7 @@ export default function PelangganPage() {
                       <td className="py-4 px-6 font-bold text-zinc-950 text-base">{item.nama}</td>
                       <td className="py-4 px-6">
                         <a
-                          href={`https://wa.me/${cleanPhone}`}
+                          href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-lg font-bold text-xs transition-colors"
