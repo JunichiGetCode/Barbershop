@@ -12,6 +12,9 @@ export const TIME_SLOTS = [
   '20:30',
 ] as const;
 
+export const OPENING_TIME = '09:00';
+export const CLOSING_TIME = '21:00';
+
 export const ALLOWED_PAYMENT_METHODS = ['Tunai', 'QRIS', 'Transfer'] as const;
 
 export const ACTIVE_BOOKING_STATUSES = ['Menunggu Konfirmasi', 'Dikonfirmasi'] as const;
@@ -62,8 +65,20 @@ export function getTodayWibDateStr(): string {
   return new Date(now.getTime() + wibOffsetMs).toISOString().slice(0, 10);
 }
 
+export function normalizeTimeInput(raw: string): string | null {
+  const cleaned = raw.trim().replace('.', ':');
+  const match = cleaned.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
 export function isValidTimeSlot(jam: string): boolean {
-  return (TIME_SLOTS as readonly string[]).includes(jam);
+  const normalized = normalizeTimeInput(jam);
+  if (!normalized) return false;
+  return normalized >= OPENING_TIME && normalized <= CLOSING_TIME;
 }
 
 export function getClientIp(request: Request): string {

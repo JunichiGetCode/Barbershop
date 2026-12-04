@@ -35,7 +35,7 @@ export async function GET(request: Request) {
         : Promise.resolve([]),
     ]);
 
-    const bookedSlots = Array.from(new Set(activeBookings.map((b) => b.jam)));
+    const bookedSlots = Array.from(new Set(activeBookings.map((b) => b.jam))).sort();
 
     return NextResponse.json({
       layanans,

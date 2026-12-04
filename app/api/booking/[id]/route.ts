@@ -3,9 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { getSessionUser } from '@/lib/auth';
 import {
   ACTIVE_BOOKING_STATUSES,
+  CLOSING_TIME,
+  OPENING_TIME,
   VALID_BOOKING_STATUSES,
   isValidDateStr,
   isValidTimeSlot,
+  normalizeTimeInput,
   parsePositiveIntId,
 } from '@/lib/security';
 
@@ -43,7 +46,8 @@ export async function PATCH(
     }
 
     const nextTanggal = typeof tanggal === 'string' ? tanggal.trim() : existing.tanggal;
-    const nextJam = typeof jam === 'string' ? jam.trim() : existing.jam;
+    const rawNextJam = typeof jam === 'string' ? jam.trim() : existing.jam;
+    const nextJam = normalizeTimeInput(rawNextJam) || '';
     const nextLayananId =
       layananId !== undefined ? parsePositiveIntId(layananId) : existing.layananId;
     const nextBarberId =
@@ -57,7 +61,12 @@ export async function PATCH(
       return NextResponse.json({ error: 'Format tanggal tidak valid' }, { status: 400 });
     }
     if (!isValidTimeSlot(nextJam)) {
-      return NextResponse.json({ error: 'Slot jam tidak valid' }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: `Jam tidak valid. Gunakan jam operasional (${OPENING_TIME} - ${CLOSING_TIME} WIB).`,
+        },
+        { status: 400 }
+      );
     }
 
     const updated = await prisma.$transaction(async (tx) => {

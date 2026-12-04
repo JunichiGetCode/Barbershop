@@ -3,9 +3,12 @@ import { getSessionCustomer } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import {
   ACTIVE_BOOKING_STATUSES,
+  CLOSING_TIME,
+  OPENING_TIME,
   getTodayWibDateStr,
   isValidDateStr,
   isValidTimeSlot,
+  normalizeTimeInput,
   parsePositiveIntId,
 } from '@/lib/security';
 
@@ -66,7 +69,8 @@ export async function PATCH(
       body.barberId !== undefined ? parsePositiveIntId(body.barberId) : existing.barberId;
     const nextTanggal =
       typeof body.tanggal === 'string' ? body.tanggal.trim() : existing.tanggal;
-    const nextJam = typeof body.jam === 'string' ? body.jam.trim() : existing.jam;
+    const rawNextJam = typeof body.jam === 'string' ? body.jam.trim() : existing.jam;
+    const nextJam = normalizeTimeInput(rawNextJam) || '';
     const nextCatatan =
       body.catatan !== undefined
         ? typeof body.catatan === 'string' && body.catatan.trim()
@@ -84,7 +88,12 @@ export async function PATCH(
       );
     }
     if (!isValidTimeSlot(nextJam)) {
-      return NextResponse.json({ error: 'Slot jam kedatangan tidak valid' }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: `Jam kedatangan tidak valid. Gunakan jam operasional (${OPENING_TIME} - ${CLOSING_TIME} WIB).`,
+        },
+        { status: 400 }
+      );
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -107,7 +116,7 @@ export async function PATCH(
         throw new Error('INVALID_REF');
       }
       if (conflict) {
-        throw new Error('SLOT_CONFLICT');
+        throw new Error(`SLOT_CONFLICT:${nextJam}`);
       }
 
       return tx.booking.update({
@@ -129,9 +138,10 @@ export async function PATCH(
       if (error.message === 'INVALID_REF') {
         return NextResponse.json({ error: 'Layanan atau kapster tidak ditemukan' }, { status: 400 });
       }
-      if (error.message === 'SLOT_CONFLICT') {
+      if (error.message.startsWith('SLOT_CONFLICT:')) {
+        const conflictJam = error.message.slice('SLOT_CONFLICT:'.length);
         return NextResponse.json(
-          { error: 'Slot jam baru sudah dipesan untuk kapster tersebut. Silakan pilih slot lain.' },
+          { error: `Jam ${conflictJam} WIB sudah di-book oleh pelanggan lain untuk kapster ini. Silakan pilih jam lain.` },
           { status: 409 }
         );
       }

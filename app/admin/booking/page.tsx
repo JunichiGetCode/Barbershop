@@ -64,6 +64,9 @@ const TIME_SLOTS = [
   '20:30',
 ];
 
+const OPENING_TIME = '09:00';
+const CLOSING_TIME = '21:00';
+
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -85,11 +88,29 @@ export default function AdminBookingPage() {
   const [editItem, setEditItem] = useState<Booking | null>(null);
   const [editTanggal, setEditTanggal] = useState('');
   const [editJam, setEditJam] = useState('');
+  const [editTimeWarning, setEditTimeWarning] = useState('');
   const [editLayananId, setEditLayananId] = useState<number | ''>('');
   const [editBarberId, setEditBarberId] = useState<number | ''>('');
   const [editStatus, setEditStatus] = useState('Menunggu Konfirmasi');
   const [editCatatan, setEditCatatan] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+
+  // Hitung jam yang sudah terisi untuk kapster & tanggal yang sedang diedit (kecuali booking ini sendiri)
+  const adminEditBookedSlots = editItem
+    ? Array.from(
+        new Set(
+          data
+            .filter(
+              (b) =>
+                b.id !== editItem.id &&
+                b.barberId === Number(editBarberId) &&
+                b.tanggal === editTanggal &&
+                (b.status === 'Menunggu Konfirmasi' || b.status === 'Dikonfirmasi')
+            )
+            .map((b) => b.jam)
+        )
+      ).sort()
+    : [];
 
   // Notifications
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -159,15 +180,43 @@ export default function AdminBookingPage() {
     setEditItem(item);
     setEditTanggal(item.tanggal);
     setEditJam(item.jam);
+    setEditTimeWarning('');
     setEditLayananId(item.layananId || item.layanan?.id || '');
     setEditBarberId(item.barberId || item.barber?.id || '');
     setEditStatus(item.status);
     setEditCatatan(item.catatan || '');
   };
 
+  const handleAdminEditJamChange = (val: string) => {
+    if (!val) {
+      setEditJam('');
+      setEditTimeWarning('');
+      return;
+    }
+    if (val < OPENING_TIME || val > CLOSING_TIME) {
+      setEditJam('');
+      setEditTimeWarning(`Jam ${val} WIB di luar jam operasional (${OPENING_TIME} – ${CLOSING_TIME} WIB).`);
+      return;
+    }
+    if (
+      (editStatus === 'Menunggu Konfirmasi' || editStatus === 'Dikonfirmasi') &&
+      adminEditBookedSlots.includes(val)
+    ) {
+      setEditJam('');
+      setEditTimeWarning(`Sudah di-book untuk jam ${val} WIB oleh pelanggan lain untuk kapster ini.`);
+      return;
+    }
+    setEditTimeWarning('');
+    setEditJam(val);
+  };
+
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editItem) return;
+    if (!editJam) {
+      setEditTimeWarning('Silakan pilih atau ketik jam kedatangan yang tersedia.');
+      return;
+    }
 
     try {
       setSavingEdit(true);
@@ -537,7 +586,7 @@ export default function AdminBookingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-semibold text-zinc-700 mb-1">Tanggal</label>
                   <input
@@ -547,20 +596,6 @@ export default function AdminBookingPage() {
                     onChange={(e) => setEditTanggal(e.target.value)}
                     className="w-full px-3 py-2.5 border border-zinc-300 rounded-xl focus:outline-none focus:border-zinc-950"
                   />
-                </div>
-                <div>
-                  <label className="block font-semibold text-zinc-700 mb-1">Jam</label>
-                  <select
-                    value={editJam}
-                    onChange={(e) => setEditJam(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-zinc-300 rounded-xl bg-white font-mono focus:outline-none focus:border-zinc-950"
-                  >
-                    {TIME_SLOTS.map((slot) => (
-                      <option key={slot} value={slot}>
-                        {slot} WIB
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div>
                   <label className="block font-semibold text-zinc-700 mb-1">Status</label>
@@ -576,6 +611,57 @@ export default function AdminBookingPage() {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block font-semibold text-zinc-700">
+                  Jam Kedatangan ({OPENING_TIME} – {CLOSING_TIME} WIB)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {TIME_SLOTS.filter((slot) => !adminEditBookedSlots.includes(slot)).map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => handleAdminEditJamChange(slot)}
+                      className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold transition-all ${
+                        editJam === slot
+                          ? 'border-zinc-950 bg-zinc-950 text-white'
+                          : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="time"
+                    min={OPENING_TIME}
+                    max={CLOSING_TIME}
+                    value={editJam}
+                    onChange={(e) => handleAdminEditJamChange(e.target.value)}
+                    className={`w-40 px-3 py-2 border rounded-xl bg-white font-mono text-sm font-bold focus:outline-none ${
+                      editTimeWarning
+                        ? 'border-red-400 focus:border-red-500'
+                        : 'border-zinc-300 focus:border-zinc-950'
+                    }`}
+                  />
+                  <span className="text-xs text-zinc-500">Atau ketik jam manual</span>
+                </div>
+                {editTimeWarning && (
+                  <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                    <span>{editTimeWarning}</span>
+                  </div>
+                )}
+                {adminEditBookedSlots.length > 0 && (
+                  <p className="text-[11px] text-zinc-500">
+                    Sudah di-book:{' '}
+                    <span className="font-mono font-semibold text-zinc-700">
+                      {adminEditBookedSlots.join(', ')}
+                    </span>
+                  </p>
+                )}
               </div>
 
               <div>
@@ -598,8 +684,8 @@ export default function AdminBookingPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingEdit}
-                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold disabled:opacity-50"
+                  disabled={savingEdit || Boolean(editTimeWarning)}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>

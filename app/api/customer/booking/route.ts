@@ -3,9 +3,12 @@ import { getSessionCustomer } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import {
   ACTIVE_BOOKING_STATUSES,
+  CLOSING_TIME,
+  OPENING_TIME,
   getTodayWibDateStr,
   isValidDateStr,
   isValidTimeSlot,
+  normalizeTimeInput,
   parsePositiveIntId,
 } from '@/lib/security';
 
@@ -43,7 +46,8 @@ export async function POST(request: Request) {
     const numLayananId = parsePositiveIntId(body.layananId);
     const numBarberId = parsePositiveIntId(body.barberId);
     const tanggal = typeof body.tanggal === 'string' ? body.tanggal.trim() : '';
-    const jam = typeof body.jam === 'string' ? body.jam.trim() : '';
+    const rawJam = typeof body.jam === 'string' ? body.jam.trim() : '';
+    const jam = normalizeTimeInput(rawJam) || '';
     const catatan =
       typeof body.catatan === 'string' && body.catatan.trim()
         ? body.catatan.trim().slice(0, 300)
@@ -69,7 +73,9 @@ export async function POST(request: Request) {
 
     if (!isValidTimeSlot(jam)) {
       return NextResponse.json(
-        { error: 'Jam kedatangan tidak valid. Pilih slot yang tersedia.' },
+        {
+          error: `Jam kedatangan tidak valid. Pilih atau ketik jam operasional (${OPENING_TIME} - ${CLOSING_TIME} WIB).`,
+        },
         { status: 400 }
       );
     }
@@ -103,7 +109,7 @@ export async function POST(request: Request) {
       });
 
       if (conflict) {
-        throw new Error('SLOT_CONFLICT');
+        throw new Error(`SLOT_CONFLICT:${jam}`);
       }
 
       const dateCode = tanggal.replace(/-/g, '');
@@ -146,11 +152,11 @@ export async function POST(request: Request) {
       if (error.message === 'INVALID_BARBER') {
         return NextResponse.json({ error: 'Kapster yang dipilih tidak tersedia' }, { status: 400 });
       }
-      if (error.message === 'SLOT_CONFLICT') {
+      if (error.message.startsWith('SLOT_CONFLICT:')) {
+        const conflictJam = error.message.slice('SLOT_CONFLICT:'.length);
         return NextResponse.json(
           {
-            error:
-              'Maaf, slot jam tersebut untuk kapster ini sudah dipesan pelanggan lain. Silakan pilih jam atau kapster lain.',
+            error: `Jam ${conflictJam} WIB sudah di-book oleh pelanggan lain untuk kapster ini. Silakan pilih jam atau kapster lain.`,
           },
           { status: 409 }
         );

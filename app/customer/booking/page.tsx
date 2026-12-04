@@ -8,6 +8,8 @@ import CustomerHeader, { CustomerHeaderInfo } from '@/components/CustomerHeader'
 import {
   Scissors,
   AlertCircle,
+  CheckCircle2,
+  Clock,
   Loader2,
   CalendarCheck,
   Sparkles,
@@ -41,6 +43,9 @@ const TIME_SLOTS = [
   '20:30',
 ];
 
+const OPENING_TIME = '09:00';
+const CLOSING_TIME = '21:00';
+
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -66,6 +71,8 @@ export default function CustomerBookingPage() {
   const [selectedBarberId, setSelectedBarberId] = useState<number | ''>('');
   const [tanggal, setTanggal] = useState('');
   const [jam, setJam] = useState('');
+  const [manualJam, setManualJam] = useState('');
+  const [timeWarning, setTimeWarning] = useState('');
   const [catatan, setCatatan] = useState('');
   const [formError, setFormError] = useState('');
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
@@ -90,7 +97,18 @@ export default function CustomerBookingPage() {
         const data = await res.json();
         if (!cancelled && Array.isArray(data.bookedSlots)) {
           setBookedSlots(data.bookedSlots);
-          setJam((prevJam) => (data.bookedSlots.includes(prevJam) ? '' : prevJam));
+          setJam((prevJam) => {
+            if (prevJam && data.bookedSlots.includes(prevJam)) {
+              setManualJam('');
+              setTimeWarning(
+                lang === 'id'
+                  ? `Sudah di-book untuk jam ${prevJam} WIB oleh pelanggan lain pada kapster/tanggal ini. Silakan pilih jam lain.`
+                  : `${prevJam} WIB is already booked by another customer for this barber/date. Please choose another time.`
+              );
+              return '';
+            }
+            return prevJam;
+          });
         }
       } catch {
         // ignore network error
@@ -103,7 +121,62 @@ export default function CustomerBookingPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedBarberId, tanggal]);
+  }, [selectedBarberId, tanggal, lang]);
+
+  const handleSelectPresetSlot = (slot: string) => {
+    if (bookedSlots.includes(slot)) {
+      setJam('');
+      setManualJam('');
+      setTimeWarning(
+        lang === 'id'
+          ? `Sudah di-book untuk jam ${slot} WIB oleh pelanggan lain. Silakan pilih jam lain.`
+          : `${slot} WIB is already booked by another customer. Please choose another time.`
+      );
+      return;
+    }
+    setTimeWarning('');
+    setFormError('');
+    setJam(slot);
+    setManualJam(slot);
+  };
+
+  const handleManualJamChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setFormError('');
+
+    if (!val) {
+      setManualJam('');
+      setJam('');
+      setTimeWarning('');
+      return;
+    }
+
+    if (val < OPENING_TIME || val > CLOSING_TIME) {
+      setManualJam('');
+      setJam('');
+      setTimeWarning(
+        lang === 'id'
+          ? `Jam ${val} WIB di luar jam operasional (${OPENING_TIME} – ${CLOSING_TIME} WIB). Silakan masukkan jam dalam rentang operasional.`
+          : `${val} WIB is outside operating hours (${OPENING_TIME} – ${CLOSING_TIME} WIB).`
+      );
+      return;
+    }
+
+    if (bookedSlots.includes(val)) {
+      setManualJam('');
+      setJam('');
+      setTimeWarning(
+        lang === 'id'
+          ? `Sudah di-book untuk jam ${val} WIB oleh pelanggan lain untuk kapster ini. Tidak dapat memilih jam tersebut.`
+          : `${val} WIB is already booked by another customer for this barber. You cannot select this time.`
+      );
+      return;
+    }
+
+    setTimeWarning('');
+    setManualJam(val);
+    setJam(val);
+  };
 
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -175,6 +248,17 @@ export default function CustomerBookingPage() {
       return;
     }
 
+    if (bookedSlots.includes(jam)) {
+      setTimeWarning(
+        lang === 'id'
+          ? `Sudah di-book untuk jam ${jam} WIB oleh pelanggan lain untuk kapster ini. Silakan pilih jam lain.`
+          : `${jam} WIB is already booked for this barber. Please pick another time.`
+      );
+      setJam('');
+      setManualJam('');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/customer/booking', {
@@ -211,6 +295,7 @@ export default function CustomerBookingPage() {
 
   const selectedLayanan = layanans.find((l) => l.id === Number(selectedLayananId));
   const selectedBarber = barbers.find((b) => b.id === Number(selectedBarberId));
+  const availablePresetSlots = TIME_SLOTS.filter((slot) => !bookedSlots.includes(slot));
 
   if (loadingInitial) {
     return (
@@ -349,45 +434,115 @@ export default function CustomerBookingPage() {
                 />
               </div>
 
-              <div className="lg:col-span-7">
-                <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex items-center justify-between gap-2">
                   <label className="block text-zinc-900 font-bold text-base">
                     {t('booking.step4')}
                   </label>
                   {checkingSlots && (
                     <span className="text-xs text-zinc-400 font-medium inline-flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" />
-                      {lang === 'id' ? 'Cek slot...' : 'Checking...'}
+                      {lang === 'id' ? 'Cek jadwal...' : 'Checking...'}
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-                  {TIME_SLOTS.map((slot) => {
-                    const isBooked = bookedSlots.includes(slot);
-                    const isSelected = jam === slot && !isBooked;
-                    return (
-                      <button
-                        type="button"
-                        key={slot}
-                        disabled={isBooked}
-                        onClick={() => setJam(slot)}
-                        className={`py-2.5 px-1 text-center rounded-xl border text-xs sm:text-sm font-mono font-bold transition-all ${
-                          isBooked
-                            ? 'border-zinc-200 bg-zinc-100 text-zinc-400 cursor-not-allowed line-through'
-                            : isSelected
-                            ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm ring-2 ring-zinc-950'
-                            : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800'
-                        }`}
-                      >
-                        <span className="block">{slot}</span>
-                        {isBooked && (
-                          <span className="block text-[10px] font-sans font-semibold no-underline text-zinc-400 mt-0.5">
-                            {lang === 'id' ? 'Penuh' : 'Full'}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+
+                {/* Slot Rekomendasi yang Masih Tersedia (Jam sudah di-book tidak ditampilkan) */}
+                {availablePresetSlots.length > 0 ? (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                    {availablePresetSlots.map((slot) => {
+                      const isSelected = jam === slot;
+                      return (
+                        <button
+                          type="button"
+                          key={slot}
+                          onClick={() => handleSelectPresetSlot(slot)}
+                          className={`py-2.5 px-1 text-center rounded-xl border text-xs sm:text-sm font-mono font-bold transition-all ${
+                            isSelected
+                              ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm ring-2 ring-zinc-950'
+                              : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800'
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+                    {lang === 'id'
+                      ? 'Semua jam rekomendasi sudah terisi untuk kapster ini. Anda dapat memasukkan jam manual lain di bawah atau mengganti kapster/tanggal.'
+                      : 'All preset times are booked for this barber. You can enter another custom time below or switch barber/date.'}
+                  </div>
+                )}
+
+                {/* Input Jam Manual */}
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200/90 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="manual-booking-time"
+                      className="text-xs font-bold text-zinc-800 inline-flex items-center gap-1.5"
+                    >
+                      <Clock className="w-3.5 h-3.5 text-zinc-600" />
+                      <span>
+                        {lang === 'id'
+                          ? `Atau Input Jam Manual (${OPENING_TIME} – ${CLOSING_TIME} WIB)`
+                          : `Or Enter Time Manually (${OPENING_TIME} – ${CLOSING_TIME} WIB)`}
+                      </span>
+                    </label>
+                    {jam && !timeWarning && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>
+                          {lang === 'id' ? `Dipilih: ${jam} WIB` : `Selected: ${jam} WIB`}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <input
+                      id="manual-booking-time"
+                      type="time"
+                      min={OPENING_TIME}
+                      max={CLOSING_TIME}
+                      value={manualJam}
+                      onChange={handleManualJamChange}
+                      className={`w-full sm:w-44 px-3.5 py-2.5 bg-white border rounded-xl font-mono text-sm font-bold text-zinc-900 focus:outline-none focus:ring-1 transition-all ${
+                        timeWarning
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
+                          : 'border-zinc-300 focus:border-zinc-950 focus:ring-zinc-950'
+                      }`}
+                    />
+                    <span className="text-xs text-zinc-500 leading-relaxed">
+                      {lang === 'id'
+                        ? 'Ketik atau pilih jam custom (misal 10:30 atau 14:15). Jam yang sudah di-book otomatis ditolak.'
+                        : 'Type or pick a custom time (e.g. 10:30 or 14:15). Already booked times are automatically blocked.'}
+                    </span>
+                  </div>
+
+                  {timeWarning && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                      <span>{timeWarning}</span>
+                    </div>
+                  )}
+
+                  {bookedSlots.length > 0 && (
+                    <div className="pt-1 text-xs text-zinc-500 flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-zinc-600">
+                        {lang === 'id' ? 'Sudah di-book:' : 'Already booked:'}
+                      </span>
+                      {bookedSlots.map((slot) => (
+                        <span
+                          key={slot}
+                          className="px-2 py-0.5 rounded-md bg-zinc-200/70 text-zinc-600 font-mono font-semibold text-[11px]"
+                        >
+                          {slot}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -435,8 +590,8 @@ export default function CustomerBookingPage() {
 
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-4 px-6 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-base font-bold tracking-wide transition-all disabled:opacity-50 flex items-center justify-center gap-2.5 shadow-md"
+              disabled={submitting || Boolean(timeWarning)}
+              className="w-full py-4 px-6 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-base font-bold tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md"
             >
               {submitting ? (
                 <>

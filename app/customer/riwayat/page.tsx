@@ -65,6 +65,9 @@ const TIME_SLOTS = [
   '20:30',
 ];
 
+const OPENING_TIME = '09:00';
+const CLOSING_TIME = '21:00';
+
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -108,6 +111,7 @@ function RiwayatContent() {
   const [editBarberId, setEditBarberId] = useState<number | ''>('');
   const [editTanggal, setEditTanggal] = useState('');
   const [editJam, setEditJam] = useState('');
+  const [editTimeWarning, setEditTimeWarning] = useState('');
   const [editCatatan, setEditCatatan] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
   const [editBookedSlots, setEditBookedSlots] = useState<string[]>([]);
@@ -129,6 +133,17 @@ function RiwayatContent() {
         const data = await res.json();
         if (!cancelled && Array.isArray(data.bookedSlots)) {
           setEditBookedSlots(data.bookedSlots);
+          setEditJam((prev) => {
+            if (prev && data.bookedSlots.includes(prev)) {
+              setEditTimeWarning(
+                lang === 'id'
+                  ? `Sudah di-book untuk jam ${prev} WIB pada kapster/tanggal ini. Silakan pilih jam lain.`
+                  : `${prev} WIB is already booked for this barber/date. Please choose another time.`
+              );
+              return '';
+            }
+            return prev;
+          });
         }
       } catch {
         // ignore network error
@@ -139,7 +154,7 @@ function RiwayatContent() {
     return () => {
       cancelled = true;
     };
-  }, [editItem, editBarberId, editTanggal]);
+  }, [editItem, editBarberId, editTanggal, lang]);
 
   const loadBookings = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -262,12 +277,59 @@ function RiwayatContent() {
     setEditBarberId(b.barberId || b.barber?.id || '');
     setEditTanggal(b.tanggal);
     setEditJam(b.jam);
+    setEditTimeWarning('');
     setEditCatatan(b.catatan || '');
+  };
+
+  const handleEditManualJamChange = (val: string) => {
+    if (!val) {
+      setEditJam('');
+      setEditTimeWarning('');
+      return;
+    }
+    if (val < OPENING_TIME || val > CLOSING_TIME) {
+      setEditJam('');
+      setEditTimeWarning(
+        lang === 'id'
+          ? `Jam ${val} WIB di luar jam operasional (${OPENING_TIME} – ${CLOSING_TIME} WIB).`
+          : `${val} WIB is outside operating hours (${OPENING_TIME} – ${CLOSING_TIME} WIB).`
+      );
+      return;
+    }
+    if (editBookedSlots.includes(val)) {
+      setEditJam('');
+      setEditTimeWarning(
+        lang === 'id'
+          ? `Sudah di-book untuk jam ${val} WIB oleh pelanggan lain untuk kapster ini. Tidak dapat memilih jam tersebut.`
+          : `${val} WIB is already booked by another customer for this barber.`
+      );
+      return;
+    }
+    setEditTimeWarning('');
+    setEditJam(val);
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editItem) return;
+
+    if (!editJam) {
+      setEditTimeWarning(
+        lang === 'id'
+          ? 'Silakan pilih atau ketik jam kedatangan yang tersedia.'
+          : 'Please pick or type an available arrival time.'
+      );
+      return;
+    }
+    if (editBookedSlots.includes(editJam)) {
+      setEditTimeWarning(
+        lang === 'id'
+          ? `Sudah di-book untuk jam ${editJam} WIB oleh pelanggan lain untuk kapster ini.`
+          : `${editJam} WIB is already booked by another customer.`
+      );
+      setEditJam('');
+      return;
+    }
 
     setSavingEdit(true);
     try {
@@ -708,7 +770,7 @@ function RiwayatContent() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div>
                   <label className="block font-semibold text-zinc-700 mb-1">
                     {lang === 'id' ? 'Tanggal' : 'Date'}
@@ -722,24 +784,66 @@ function RiwayatContent() {
                     className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl focus:outline-none focus:border-zinc-950"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-zinc-700 mb-1">
-                    {lang === 'id' ? 'Jam Kedatangan' : 'Time Slot'}
+
+                <div className="space-y-2.5">
+                  <label className="block font-semibold text-zinc-700">
+                    {lang === 'id'
+                      ? `Jam Kedatangan (${OPENING_TIME} – ${CLOSING_TIME} WIB)`
+                      : `Arrival Time (${OPENING_TIME} – ${CLOSING_TIME} WIB)`}
                   </label>
-                  <select
-                    value={editJam}
-                    onChange={(e) => setEditJam(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl bg-white font-mono focus:outline-none focus:border-zinc-950"
-                  >
-                    {TIME_SLOTS.map((s) => {
-                      const isBooked = editBookedSlots.includes(s);
-                      return (
-                        <option key={s} value={s} disabled={isBooked}>
-                          {s} WIB{isBooked ? (lang === 'id' ? ' (Penuh)' : ' (Full)') : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
+
+                  {/* Preset slot tersedia saja (yang sudah di-book disembunyikan) */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {TIME_SLOTS.filter((s) => !editBookedSlots.includes(s)).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => handleEditManualJamChange(s)}
+                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold transition-all ${
+                          editJam === s
+                            ? 'border-zinc-950 bg-zinc-950 text-white'
+                            : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700'
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Input manual jam */}
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      type="time"
+                      min={OPENING_TIME}
+                      max={CLOSING_TIME}
+                      value={editJam}
+                      onChange={(e) => handleEditManualJamChange(e.target.value)}
+                      className={`w-40 px-3 py-2 border rounded-xl bg-white font-mono text-sm font-bold focus:outline-none ${
+                        editTimeWarning
+                          ? 'border-red-400 focus:border-red-500'
+                          : 'border-zinc-300 focus:border-zinc-950'
+                      }`}
+                    />
+                    <span className="text-xs text-zinc-500">
+                      {lang === 'id' ? 'Atau ketik jam manual' : 'Or enter custom time'}
+                    </span>
+                  </div>
+
+                  {editTimeWarning && (
+                    <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                      <span>{editTimeWarning}</span>
+                    </div>
+                  )}
+
+                  {editBookedSlots.length > 0 && (
+                    <p className="text-[11px] text-zinc-500">
+                      {lang === 'id' ? 'Sudah di-book: ' : 'Already booked: '}
+                      <span className="font-mono font-semibold text-zinc-700">
+                        {editBookedSlots.join(', ')}
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -765,8 +869,8 @@ function RiwayatContent() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingEdit}
-                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold disabled:opacity-50"
+                  disabled={savingEdit || Boolean(editTimeWarning)}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {savingEdit
                     ? '...'
