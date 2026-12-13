@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { getTodayWibDateStr } from '@/lib/security';
 import CustomerHeader, { CustomerHeaderInfo } from '@/components/CustomerHeader';
 import {
   Scissors,
@@ -179,7 +180,7 @@ export default function CustomerBookingPage() {
   };
 
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayWibDateStr();
     setTanggal(today);
 
     const params = new URLSearchParams(window.location.search);
@@ -427,7 +428,7 @@ export default function CustomerBookingPage() {
                 <input
                   type="date"
                   required
-                  min={new Date().toISOString().split('T')[0]}
+                  min={getTodayWibDateStr()}
                   value={tanggal}
                   onChange={(e) => setTanggal(e.target.value)}
                   className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 text-base font-medium shadow-xs"

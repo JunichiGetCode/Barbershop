@@ -4,6 +4,7 @@ import React, { Suspense, useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
+import { getTodayWibDateStr } from '@/lib/security';
 import CustomerHeader, { CustomerHeaderInfo } from '@/components/CustomerHeader';
 import {
   BARBERSHOP_WA_NUMBER,
@@ -778,7 +779,7 @@ function RiwayatContent() {
                   <input
                     type="date"
                     required
-                    min={new Date().toISOString().split('T')[0]}
+                    min={getTodayWibDateStr()}
                     value={editTanggal}
                     onChange={(e) => setEditTanggal(e.target.value)}
                     className="w-full px-3.5 py-2.5 border border-zinc-300 rounded-xl focus:outline-none focus:border-zinc-950"
