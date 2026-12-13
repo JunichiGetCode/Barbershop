@@ -69,9 +69,16 @@ export default function LandingContent({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span className="text-xl sm:text-2xl shrink-0">💈</span>
-            <span className="font-extrabold tracking-tight text-base sm:text-xl text-zinc-950 truncate">
-              Gentlemen Barbershop
-            </span>
+            <div className="min-w-0">
+              <span className="font-extrabold tracking-tight text-base sm:text-xl text-zinc-950 truncate block leading-tight">
+                Gentlemen Barbershop
+              </span>
+              {serverHost && (
+                <span className="block text-[10px] sm:text-[11px] font-mono font-medium text-zinc-500 tracking-wide truncate leading-tight mt-0.5">
+                  {serverHost}
+                </span>
+              )}
+            </div>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-8 text-sm sm:text-base font-semibold text-zinc-600">
