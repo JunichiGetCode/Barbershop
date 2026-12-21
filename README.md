@@ -11,7 +11,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 
-Aplikasi web operasional untuk manajemen kasir POS dan reservasi online barbershop. Mengusung desain **Modern Minimalism** yang bersih dan responsif, sistem **Bilingual (ID/EN)**, **Dual-Role Authentication** (Portal Pelanggan & Portal Staf/Admin), serta siap untuk deployment Cloud multi-server di belakang **Load Balancer**.
+Aplikasi web operasional untuk manajemen kasir POS dan reservasi online barbershop. Mengusung desain **Modern Minimalism** yang bersih dan responsif, sistem **Bilingual (ID/EN)**, serta **Dual-Role Authentication** (Portal Pelanggan & Portal Staf/Admin).
 
 </div>
 
@@ -37,7 +37,7 @@ Aplikasi **Gentlemen Barbershop** menyediakan sistem operasional dua arah:
 | 💰 **Kasir POS & Struk Digital** | Keranjang layanan + produk ritel, harga terverifikasi server, pengurangan stok atomik (aman multi-VM), cetak struk & kirim struk via WhatsApp |
 | 💬 **Integrasi WhatsApp Resmi** | Tautan WhatsApp terformat rapi untuk konfirmasi booking, sapaan pelanggan, dan struk digital POS |
 | 📋 **Laporan Keuangan & Cetak PDF** | Filter rentang tanggal, rekap omzet, dan tampilan siap cetak (`window.print`) |
-| ☁️ **Cloud & Load Balancer Ready** | Health probe `/api/health` (cek DB `SELECT 1`), indikator footer `Served from: <hostname>`, dan konfigurasi cookie fleksibel untuk HTTP/HTTPS |
+| 🩺 **Health Check API** | Endpoint `/api/health` untuk memantau status aplikasi dan konektivitas PostgreSQL |
 
 ---
 
@@ -69,8 +69,8 @@ Aplikasi **Gentlemen Barbershop** menyediakan sistem operasional dua arah:
 
 ### 1. Klon Repositori & Instal Dependensi
 ```bash
-git clone https://github.com/JunichiGetCode/Barbershop-TubesCC.git
-cd Barbershop-TubesCC
+git clone https://github.com/JunichiGetCode/Barbershop.git
+cd Barbershop
 npm install
 ```
 *(Script `postinstall` otomatis menjalankan `prisma generate`.)*
@@ -80,7 +80,6 @@ Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial PostgreSQL Anda:
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/Barbershop?schema=public"
 JWT_SECRET="ganti-dengan-secret-random-panjang-minimal-32-karakter"
-SERVER_NAME="ws01"
 COOKIE_SECURE="false"
 PORT=3000
 NEXT_PUBLIC_BARBERSHOP_WA="081275516335"
@@ -106,20 +105,20 @@ Akses aplikasi di **http://localhost:3000**.
 
 ---
 
-## ☁️ Panduan Deployment Cloud (2 Web Server + Load Balancer + PostgreSQL)
+## 🚀 Panduan Deploy di Vercel
 
-1. **Database Server Terpusat (PostgreSQL / AWS RDS):**
-   - Buat database PostgreSQL dan buka akses port `5432` khusus dari Security Group / IP private kedua Web Server (`ws01` & `ws02`).
-   - Jalankan `npm run db:push` dan `npm run db:seed` cukup sekali dari salah satu server.
-2. **Konfigurasi `.env` di Kedua Web Server (`ws01` & `ws02`):**
-   - **`DATABASE_URL`**: Wajib mengarah ke host PostgreSQL terpusat yang sama.
-   - **`JWT_SECRET`**: Wajib **kuat dan SAMA PERSIS** di `ws01` dan `ws02` agar sesi login tetap valid saat Load Balancer mengalihkan trafik antar server.
-   - **`SERVER_NAME`**: Isi berbeda pada tiap server (`ws01` pada VM 1, `ws02` pada VM 2) untuk membuktikan distribusi trafik di footer (`Served from: ws01` / `ws02`).
-   - **`COOKIE_SECURE`**: Set `"false"` jika diakses via HTTP Port 80; ubah menjadi `"true"` jika sudah menggunakan HTTPS/SSL.
-3. **Jalankan di Produksi (Nginx + PM2):**
-   - Build & jalankan aplikasi pada port `3000` (misal `pm2 start npm --name barbershop -- start`), lalu arahkan Nginx reverse proxy dari port `80` ke `http://127.0.0.1:3000`.
-4. **Load Balancer Health Check:**
-   - Arahkan Target Group / Health Probe ke path **`/api/health`** (HTTP `200`, mengecek koneksi database `SELECT 1` tanpa memerlukan autentikasi).
+1. Hubungkan repositori **JunichiGetCode/Barbershop** di dashboard Vercel.
+2. Tambahkan Environment Variables di Vercel Project Settings:
+   - `DATABASE_URL` — Connection string PostgreSQL Cloud (Neon, Supabase, Vercel Postgres, atau AWS RDS).
+   - `JWT_SECRET` — String rahasia acak minimal 32 karakter untuk signing sesi JWT.
+   - `NEXT_PUBLIC_BARBERSHOP_WA` — Nomor WhatsApp Barbershop (default: `081275516335`).
+   - *(Opsional)* `COOKIE_SECURE` otomatis aktif (`true`) di production HTTPS Vercel.
+3. Jalankan inisialisasi skema & seed database sekali dari lokal menggunakan `DATABASE_URL` production:
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
+4. Klik **Deploy / Redeploy** di Vercel (`npm run build` otomatis menjalankan `prisma generate && next build`).
 
 ---
 

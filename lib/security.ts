@@ -27,9 +27,14 @@ export const VALID_BOOKING_STATUSES = [
 ] as const;
 
 export function getCookieBaseOptions() {
+  const isSecure =
+    process.env.COOKIE_SECURE !== undefined
+      ? process.env.COOKIE_SECURE === 'true'
+      : process.env.NODE_ENV === 'production';
+
   return {
     httpOnly: true,
-    secure: process.env.COOKIE_SECURE === 'true',
+    secure: isSecure,
     sameSite: 'lax' as const,
     path: '/',
   };
